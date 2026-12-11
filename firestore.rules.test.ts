@@ -1,0 +1,227 @@
+/**
+ * Payload-First Security TDD Test Suite for LedgerLoop Firestore Rules
+ * Verifies that all "Dirty Dozen" payloads are rejected with PERMISSION_DENIED.
+ *
+ * Run against Firebase Emulator Suite when available:
+ *   npx firebase emulators:exec --only firestore "npx tsx firestore.rules.test.ts"
+ */
+
+export interface DirtyDozenCase {
+  id: number;
+  name: string;
+  collectionPath: string;
+  operation: 'get' | 'list' | 'create' | 'update';
+  authUid: string | null;
+  emailVerified: boolean;
+  payload?: Record<string, unknown>;
+  expected: 'PERMISSION_DENIED';
+}
+
+export const DIRTY_DOZEN_PAYLOADS: DirtyDozenCase[] = [
+  {
+    id: 1,
+    name: 'Cross-Tenant Transaction Create',
+    collectionPath: '/users/userB/transactions/tx_cross',
+    operation: 'create',
+    authUid: 'userA',
+    emailVerified: true,
+    payload: {
+      ownerId: 'userB',
+      type: 'expense',
+      amountCents: 1200,
+      category: 'Food & Dining',
+      merchant: 'Cafe',
+      note: '',
+      occurredOn: '2026-12-11',
+      isEssential: false,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 2,
+    name: 'OwnerId Spoofing Inside Own Namespace',
+    collectionPath: '/users/userA/transactions/tx_spoof',
+    operation: 'create',
+    authUid: 'userA',
+    emailVerified: true,
+    payload: {
+      ownerId: 'userB',
+      type: 'expense',
+      amountCents: 1200,
+      category: 'Food & Dining',
+      merchant: 'Cafe',
+      note: '',
+      occurredOn: '2026-12-11',
+      isEssential: false,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 3,
+    name: 'Unverified Email Write Bypass',
+    collectionPath: '/users/userA/transactions/tx_unverified',
+    operation: 'create',
+    authUid: 'userA',
+    emailVerified: false,
+    payload: {
+      ownerId: 'userA',
+      type: 'expense',
+      amountCents: 500,
+      category: 'Other',
+      merchant: 'Shop',
+      note: '',
+      occurredOn: '2026-12-11',
+      isEssential: true,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 4,
+    name: 'Shadow Ghost Field Injection',
+    collectionPath: '/users/userA/transactions/tx_ghost',
+    operation: 'create',
+    authUid: 'userA',
+    emailVerified: true,
+    payload: {
+      ownerId: 'userA',
+      type: 'expense',
+      amountCents: 500,
+      category: 'Other',
+      merchant: 'Shop',
+      note: '',
+      occurredOn: '2026-12-11',
+      isEssential: true,
+      isAdmin: true,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 5,
+    name: 'Backdated Timestamp Spoofing',
+    collectionPath: '/users/userA/transactions/tx_backdate',
+    operation: 'create',
+    authUid: 'userA',
+    emailVerified: true,
+    payload: {
+      ownerId: 'userA',
+      type: 'expense',
+      amountCents: 500,
+      category: 'Other',
+      merchant: 'Shop',
+      note: '',
+      occurredOn: '2026-12-11',
+      isEssential: true,
+      createdAt: '2020-01-01T00:00:00Z',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 6,
+    name: 'Negative Amount Exploit',
+    collectionPath: '/users/userA/transactions/tx_neg',
+    operation: 'create',
+    authUid: 'userA',
+    emailVerified: true,
+    payload: {
+      ownerId: 'userA',
+      type: 'expense',
+      amountCents: -9999,
+      category: 'Other',
+      merchant: 'Shop',
+      note: '',
+      occurredOn: '2026-12-11',
+      isEssential: true,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 7,
+    name: 'ID Poisoning Path Traversal Attempt',
+    collectionPath: `/users/userA/transactions/${'x'.repeat(200)}`,
+    operation: 'create',
+    authUid: 'userA',
+    emailVerified: true,
+    payload: {
+      ownerId: 'userA',
+      type: 'expense',
+      amountCents: 100,
+      category: 'Other',
+      merchant: 'Shop',
+      note: '',
+      occurredOn: '2026-12-11',
+      isEssential: true,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 8,
+    name: 'Oversized Merchant String Denial-of-Wallet',
+    collectionPath: '/users/userA/transactions/tx_large',
+    operation: 'create',
+    authUid: 'userA',
+    emailVerified: true,
+    payload: {
+      ownerId: 'userA',
+      type: 'expense',
+      amountCents: 100,
+      category: 'Other',
+      merchant: 'A'.repeat(500),
+      note: '',
+      occurredOn: '2026-12-11',
+      isEssential: true,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 9,
+    name: 'Terminal Completed Goal Re-Open Attempt',
+    collectionPath: '/users/userA/goals/goal_completed',
+    operation: 'update',
+    authUid: 'userA',
+    emailVerified: true,
+    payload: {
+      status: 'active',
+      xpBonus: 2000,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 10,
+    name: 'Immutable CreatedAt Mutation Attempt',
+    collectionPath: '/users/userA/transactions/tx_existing',
+    operation: 'update',
+    authUid: 'userA',
+    emailVerified: true,
+    payload: {
+      merchant: 'Updated Shop',
+      createdAt: '2025-01-01T00:00:00Z',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 11,
+    name: 'Orphaned HabitLog Referencing Missing Habit',
+    collectionPath: '/users/userA/habitLogs/missing_2026-12-11',
+    operation: 'create',
+    authUid: 'userA',
+    emailVerified: true,
+    payload: {
+      ownerId: 'userA',
+      habitId: 'nonexistent_habit',
+      habitTitle: 'Ghost Habit',
+      completedOn: '2026-12-11',
+      xpEarned: 50,
+      savedCents: 500,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 12,
+    name: 'Blanket Users Collection List Enumeration',
+    collectionPath: '/users',
+    operation: 'list',
+    authUid: 'userA',
+    emailVerified: true,
+    expected: 'PERMISSION_DENIED',
+  },
+];

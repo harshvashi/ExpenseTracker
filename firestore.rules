@@ -1,0 +1,403 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateString(val) {
+      return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidOptionalDateString(val) {
+      return val is string && val.size() <= 10 && val.matches('^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$');
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) ||
+        existsAfter(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'email', 'currency', 'monthlyBudgetCents',
+        'xp', 'level', 'currentStreak', 'longestStreak', 'streakFreezes',
+        'lastCheckinDate', 'totalHabitsCompleted', 'totalHabitSavedCents',
+        'demoSeeded', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'displayName', 'email', 'currency', 'monthlyBudgetCents',
+        'xp', 'level', 'currentStreak', 'longestStreak', 'streakFreezes',
+        'lastCheckinDate', 'totalHabitsCompleted', 'totalHabitSavedCents',
+        'demoSeeded', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == userId && isValidId(data.uid) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+      data.currency in ['USD', 'EUR', 'GBP', 'INR', 'CAD', 'AUD', 'JPY'] &&
+      data.monthlyBudgetCents is int && data.monthlyBudgetCents >= 0 && data.monthlyBudgetCents <= 100000000 &&
+      data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+      data.level is int && data.level >= 1 && data.level <= 500 &&
+      data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 10000 &&
+      data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 10000 &&
+      data.streakFreezes is int && data.streakFreezes >= 0 && data.streakFreezes <= 99 &&
+      isValidOptionalDateString(data.lastCheckinDate) &&
+      data.totalHabitsCompleted is int && data.totalHabitsCompleted >= 0 && data.totalHabitsCompleted <= 1000000 &&
+      data.totalHabitSavedCents is int && data.totalHabitSavedCents >= 0 && data.totalHabitSavedCents <= 1000000000 &&
+      data.demoSeeded is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'type', 'amountCents', 'category', 'merchant',
+        'note', 'occurredOn', 'isEssential', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'type', 'amountCents', 'category', 'merchant',
+        'note', 'occurredOn', 'isEssential', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId) &&
+      data.type in ['expense', 'income'] &&
+      data.amountCents is int && data.amountCents > 0 && data.amountCents <= 100000000 &&
+      data.category in [
+        'Housing', 'Food & Dining', 'Transport', 'Utilities',
+        'Shopping', 'Health', 'Entertainment', 'Salary',
+        'Freelance', 'Savings', 'Other'
+      ] &&
+      data.merchant is string && data.merchant.size() >= 1 && data.merchant.size() <= 80 &&
+      data.note is string && data.note.size() <= 240 &&
+      isValidDateString(data.occurredOn) &&
+      data.isEssential is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidHabit(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'title', 'description', 'frequency', 'xpReward',
+        'estimatedSaveCents', 'linkedGoalId', 'currentStreak', 'bestStreak',
+        'lastCompletedOn', 'totalCompletions', 'archived', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'title', 'description', 'frequency', 'xpReward',
+        'estimatedSaveCents', 'linkedGoalId', 'currentStreak', 'bestStreak',
+        'lastCompletedOn', 'totalCompletions', 'archived', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+      data.description is string && data.description.size() <= 200 &&
+      data.frequency in ['daily', 'weekdays', 'weekly'] &&
+      data.xpReward is int && data.xpReward >= 5 && data.xpReward <= 500 &&
+      data.estimatedSaveCents is int && data.estimatedSaveCents >= 0 && data.estimatedSaveCents <= 10000000 &&
+      data.linkedGoalId is string && data.linkedGoalId.size() <= 128 &&
+      data.linkedGoalId.matches('^(|[a-zA-Z0-9_\\-]+)$') &&
+      data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 10000 &&
+      data.bestStreak is int && data.bestStreak >= 0 && data.bestStreak <= 10000 &&
+      isValidOptionalDateString(data.lastCompletedOn) &&
+      data.totalCompletions is int && data.totalCompletions >= 0 && data.totalCompletions <= 1000000 &&
+      data.archived is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidHabitLog(data, userId, logId) {
+      return data.keys().hasAll([
+        'ownerId', 'habitId', 'habitTitle', 'completedOn',
+        'xpEarned', 'savedCents', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'habitId', 'habitTitle', 'completedOn',
+        'xpEarned', 'savedCents', 'createdAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId) &&
+      isValidId(data.habitId) &&
+      data.habitTitle is string && data.habitTitle.size() >= 1 && data.habitTitle.size() <= 80 &&
+      isValidDateString(data.completedOn) &&
+      logId == data.habitId + '_' + data.completedOn &&
+      data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 550 &&
+      data.savedCents is int && data.savedCents >= 0 && data.savedCents <= 10000000 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidSavingsGoal(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'title', 'targetCents', 'currentCents', 'deadline',
+        'rewardTitle', 'xpBonus', 'status', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'title', 'targetCents', 'currentCents', 'deadline',
+        'rewardTitle', 'xpBonus', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+      data.targetCents is int && data.targetCents > 0 && data.targetCents <= 1000000000 &&
+      data.currentCents is int && data.currentCents >= 0 && data.currentCents <= 1000000000 &&
+      isValidOptionalDateString(data.deadline) &&
+      data.rewardTitle is string && data.rewardTitle.size() >= 1 && data.rewardTitle.size() <= 80 &&
+      data.xpBonus is int && data.xpBonus >= 25 && data.xpBonus <= 2000 &&
+      data.status in ['active', 'completed'] &&
+      (data.status != 'completed' || data.currentCents >= data.targetCents) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidUnlockedBadge(data, userId, badgeKey) {
+      return data.keys().hasAll(['ownerId', 'badgeKey', 'title', 'unlockedAt']) &&
+      data.keys().hasOnly(['ownerId', 'badgeKey', 'title', 'unlockedAt']) &&
+      data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId) &&
+      isValidId(data.badgeKey) && data.badgeKey == badgeKey && data.badgeKey.size() <= 64 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+      data.unlockedAt is timestamp;
+    }
+
+    function isValidNotification(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'kind', 'title', 'body', 'weekKey',
+        'spentCents', 'savedCents', 'habitsCount', 'budgetPct', 'isRead', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'kind', 'title', 'body', 'weekKey',
+        'spentCents', 'savedCents', 'habitsCount', 'budgetPct', 'isRead', 'createdAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId) &&
+      data.kind in ['weekly_summary', 'badge_unlocked', 'milestone_reached', 'streak_alert'] &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+      data.body is string && data.body.size() >= 1 && data.body.size() <= 500 &&
+      data.weekKey is string && data.weekKey.size() <= 20 &&
+      data.weekKey.matches('^(|[0-9]{4}-W[0-9]{2})$') &&
+      data.spentCents is int && data.spentCents >= 0 && data.spentCents <= 1000000000 &&
+      data.savedCents is int && data.savedCents >= 0 && data.savedCents <= 1000000000 &&
+      data.habitsCount is int && data.habitsCount >= 0 && data.habitsCount <= 100000 &&
+      data.budgetPct is int && data.budgetPct >= 0 && data.budgetPct <= 1000 &&
+      data.isRead is bool &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidDailyCheckin(data, userId, dateKey) {
+      return data.keys().hasAll(['ownerId', 'checkinDate', 'xpEarned', 'createdAt']) &&
+      data.keys().hasOnly(['ownerId', 'checkinDate', 'xpEarned', 'createdAt']) &&
+      data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId) &&
+      isValidDateString(data.checkinDate) && data.checkinDate == dateKey &&
+      data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 500 &&
+      data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) &&
+        isVerifiedOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().xp == 0 &&
+        incoming().level == 1 &&
+        incoming().currentStreak == 0 &&
+        incoming().longestStreak == 0 &&
+        incoming().streakFreezes == 1 &&
+        incoming().demoSeeded == false &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isVerifiedOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action: Update Preferences & Budget
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'currency', 'monthlyBudgetCents', 'updatedAt']) ||
+          // Action: Gamification & Streak Progression (Monotonic & Delta-Bounded)
+          (incoming().diff(existing()).affectedKeys().hasOnly([
+            'xp', 'level', 'currentStreak', 'longestStreak', 'streakFreezes',
+            'lastCheckinDate', 'totalHabitsCompleted', 'totalHabitSavedCents', 'updatedAt'
+          ]) &&
+            incoming().xp >= existing().xp &&
+            incoming().xp <= existing().xp + 2500 &&
+            incoming().level >= existing().level &&
+            incoming().level <= existing().level + 5 &&
+            incoming().currentStreak <= existing().currentStreak + 1 &&
+            incoming().longestStreak >= existing().longestStreak &&
+            incoming().longestStreak <= existing().longestStreak + 1 &&
+            incoming().streakFreezes <= existing().streakFreezes + 1 &&
+            incoming().totalHabitsCompleted >= existing().totalHabitsCompleted &&
+            incoming().totalHabitsCompleted <= existing().totalHabitsCompleted + 1 &&
+            incoming().totalHabitSavedCents >= existing().totalHabitSavedCents &&
+            incoming().totalHabitSavedCents <= existing().totalHabitSavedCents + 10000000) ||
+          // Action: Starter Workspace Seeding Flag (One-Time Bounded Initial Seed)
+          (existing().demoSeeded == false && incoming().demoSeeded == true &&
+            incoming().xp == 185 &&
+            incoming().level == 2 &&
+            incoming().currentStreak == 4 &&
+            incoming().longestStreak == 4 &&
+            incoming().totalHabitsCompleted == 6 &&
+            incoming().totalHabitSavedCents == 3200 &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'demoSeeded', 'xp', 'level', 'currentStreak', 'longestStreak',
+              'lastCheckinDate', 'totalHabitsCompleted', 'totalHabitSavedCents', 'updatedAt'
+            ]))
+        );
+      allow delete: if false;
+
+      match /transactions/{txId} {
+        allow get: if isValidId(userId) && isValidId(txId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(txId) &&
+          isVerifiedOwner(userId) &&
+          isValidTransaction(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(txId) &&
+          isVerifiedOwner(userId) &&
+          isValidTransaction(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'type', 'amountCents', 'category', 'merchant', 'note', 'occurredOn', 'isEssential', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(txId) && isVerifiedOwner(userId);
+      }
+
+      match /habits/{habitId} {
+        allow get: if isValidId(userId) && isValidId(habitId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(habitId) &&
+          isVerifiedOwner(userId) &&
+          isValidHabit(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          (incoming().linkedGoalId == '' ||
+            exists(/databases/$(database)/documents/users/$(userId)/goals/$(incoming().linkedGoalId)) ||
+            existsAfter(/databases/$(database)/documents/users/$(userId)/goals/$(incoming().linkedGoalId)));
+        allow update: if isValidId(userId) && isValidId(habitId) &&
+          isVerifiedOwner(userId) &&
+          isValidHabit(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            // Action: Edit Habit Configuration
+            (incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'description', 'frequency', 'xpReward', 'estimatedSaveCents', 'linkedGoalId', 'archived', 'updatedAt'
+            ]) && (incoming().linkedGoalId == '' ||
+              exists(/databases/$(database)/documents/users/$(userId)/goals/$(incoming().linkedGoalId)))) ||
+            // Action: Record Daily Completion Progress (Strictly +1 Completion)
+            (incoming().diff(existing()).affectedKeys().hasOnly([
+              'currentStreak', 'bestStreak', 'lastCompletedOn', 'totalCompletions', 'updatedAt'
+            ]) &&
+              incoming().totalCompletions == existing().totalCompletions + 1 &&
+              incoming().currentStreak <= existing().currentStreak + 1 &&
+              incoming().bestStreak >= existing().bestStreak)
+          );
+        allow delete: if isValidId(userId) && isValidId(habitId) && isVerifiedOwner(userId);
+      }
+
+      match /habitLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(logId) &&
+          isVerifiedOwner(userId) &&
+          isValidHabitLog(incoming(), userId, logId) &&
+          incoming().createdAt == request.time &&
+          parentUserExists(userId) &&
+          (exists(/databases/$(database)/documents/users/$(userId)/habits/$(incoming().habitId)) ||
+            existsAfter(/databases/$(database)/documents/users/$(userId)/habits/$(incoming().habitId)));
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(logId) && isVerifiedOwner(userId);
+      }
+
+      match /goals/{goalId} {
+        allow get: if isValidId(userId) && isValidId(goalId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(goalId) &&
+          isVerifiedOwner(userId) &&
+          isValidSavingsGoal(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(goalId) &&
+          isVerifiedOwner(userId) &&
+          existing().status != 'completed' &&
+          isValidSavingsGoal(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            // Action: Contribute to Goal (and optionally complete it)
+            incoming().diff(existing()).affectedKeys().hasOnly(['currentCents', 'status', 'updatedAt']) ||
+            // Action: Edit Goal Target or Reward
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'targetCents', 'deadline', 'rewardTitle', 'xpBonus', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(goalId) && isVerifiedOwner(userId);
+      }
+
+      match /badges/{badgeKey} {
+        allow get: if isValidId(userId) && isValidId(badgeKey) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(badgeKey) &&
+          isVerifiedOwner(userId) &&
+          isValidUnlockedBadge(incoming(), userId, badgeKey) &&
+          incoming().unlockedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /notifications/{notifId} {
+        allow get: if isValidId(userId) && isValidId(notifId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(notifId) &&
+          isVerifiedOwner(userId) &&
+          isValidNotification(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(notifId) &&
+          isVerifiedOwner(userId) &&
+          isValidNotification(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['isRead']);
+        allow delete: if isValidId(userId) && isValidId(notifId) && isVerifiedOwner(userId);
+      }
+
+      match /checkins/{dateKey} {
+        allow get: if isValidId(userId) && isValidId(dateKey) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(dateKey) &&
+          isVerifiedOwner(userId) &&
+          isValidDailyCheckin(incoming(), userId, dateKey) &&
+          incoming().createdAt == request.time &&
+          parentUserExists(userId);
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "LedgerLoop",
+  "description": "Habit-forming expense tracker with financial streaks, savings milestone rewards, achievement badges, and weekly summary digests.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

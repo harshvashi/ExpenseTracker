@@ -1,0 +1,511 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile, budget target, streak state, and gamification progression.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["USD", "EUR", "GBP", "INR", "CAD", "AUD", "JPY"]
+        },
+        "monthlyBudgetCents": {
+          "type": "integer"
+        },
+        "xp": {
+          "type": "integer"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "currentStreak": {
+          "type": "integer"
+        },
+        "longestStreak": {
+          "type": "integer"
+        },
+        "streakFreezes": {
+          "type": "integer"
+        },
+        "lastCheckinDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$"
+        },
+        "totalHabitsCompleted": {
+          "type": "integer"
+        },
+        "totalHabitSavedCents": {
+          "type": "integer"
+        },
+        "demoSeeded": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "currency",
+        "monthlyBudgetCents",
+        "xp",
+        "level",
+        "currentStreak",
+        "longestStreak",
+        "streakFreezes",
+        "lastCheckinDate",
+        "totalHabitsCompleted",
+        "totalHabitSavedCents",
+        "demoSeeded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Individual expense or income entry owned by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["expense", "income"]
+        },
+        "amountCents": {
+          "type": "integer"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Housing",
+            "Food & Dining",
+            "Transport",
+            "Utilities",
+            "Shopping",
+            "Health",
+            "Entertainment",
+            "Salary",
+            "Freelance",
+            "Savings",
+            "Other"
+          ]
+        },
+        "merchant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "occurredOn": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "isEssential": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "type",
+        "amountCents",
+        "category",
+        "merchant",
+        "note",
+        "occurredOn",
+        "isEssential",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "Recurring financial habit optionally linked to a savings goal milestone.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "frequency": {
+          "type": "string",
+          "enum": ["daily", "weekdays", "weekly"]
+        },
+        "xpReward": {
+          "type": "integer"
+        },
+        "estimatedSaveCents": {
+          "type": "integer"
+        },
+        "linkedGoalId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^(|[a-zA-Z0-9_\\-]+)$"
+        },
+        "currentStreak": {
+          "type": "integer"
+        },
+        "bestStreak": {
+          "type": "integer"
+        },
+        "lastCompletedOn": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$"
+        },
+        "totalCompletions": {
+          "type": "integer"
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "description",
+        "frequency",
+        "xpReward",
+        "estimatedSaveCents",
+        "linkedGoalId",
+        "currentStreak",
+        "bestStreak",
+        "lastCompletedOn",
+        "totalCompletions",
+        "archived",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HabitLog": {
+      "title": "HabitLog",
+      "description": "Daily completion record for a habit, keyed as habitId_YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "habitId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "habitTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "completedOn": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "xpEarned": {
+          "type": "integer"
+        },
+        "savedCents": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "habitId",
+        "habitTitle",
+        "completedOn",
+        "xpEarned",
+        "savedCents",
+        "createdAt"
+      ]
+    },
+    "SavingsGoal": {
+      "title": "SavingsGoal",
+      "description": "Savings milestone with gamified reward title and XP bonus.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "targetCents": {
+          "type": "integer"
+        },
+        "currentCents": {
+          "type": "integer"
+        },
+        "deadline": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$"
+        },
+        "rewardTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "xpBonus": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "targetCents",
+        "currentCents",
+        "deadline",
+        "rewardTitle",
+        "xpBonus",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UnlockedBadge": {
+      "title": "UnlockedBadge",
+      "description": "Achievement badge unlocked by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "badgeKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "unlockedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "badgeKey", "title", "unlockedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Weekly summary digests, badge unlocks, milestone alerts, and streak notifications.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "weekly_summary",
+            "badge_unlocked",
+            "milestone_reached",
+            "streak_alert"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "weekKey": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(|[0-9]{4}-W[0-9]{2})$"
+        },
+        "spentCents": {
+          "type": "integer"
+        },
+        "savedCents": {
+          "type": "integer"
+        },
+        "habitsCount": {
+          "type": "integer"
+        },
+        "budgetPct": {
+          "type": "integer"
+        },
+        "isRead": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "kind",
+        "title",
+        "body",
+        "weekKey",
+        "spentCents",
+        "savedCents",
+        "habitsCount",
+        "budgetPct",
+        "isRead",
+        "createdAt"
+      ]
+    },
+    "DailyCheckin": {
+      "title": "DailyCheckin",
+      "description": "Idempotent daily app check-in log keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "checkinDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "xpEarned": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "checkinDate", "xpEarned", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, budget preferences, and gamification state."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "User's private expense and income ledger entries."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/Habit" },
+      "description": "User's daily financial habits linked to savings milestones."
+    },
+    "/users/{userId}/habitLogs/{logId}": {
+      "schema": { "$ref": "#/entities/HabitLog" },
+      "description": "Daily completion records for user habits."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/SavingsGoal" },
+      "description": "User's savings goals with gamified rewards."
+    },
+    "/users/{userId}/badges/{badgeKey}": {
+      "schema": { "$ref": "#/entities/UnlockedBadge" },
+      "description": "Achievement badges unlocked by the user."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Weekly summary digests and gamified reward notifications."
+    },
+    "/users/{userId}/checkins/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyCheckin" },
+      "description": "Daily check-in ledger for streak tracking."
+    }
+  }
+}
