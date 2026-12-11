@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  CheckCircle2,
   Compass,
   Flame,
   Landmark,
   Pause,
   Play,
-  Sparkles,
   Target,
   Volume2,
   VolumeX,
@@ -33,36 +33,36 @@ const TOUR_CHAPTERS: Record<'en' | 'es' | 'fr' | 'hi' | 'de' | 'ja', TourChapter
       id: 'checkin',
       targetTab: 'overview',
       title: '1. Log Expenses 3x a Day',
-      caption: 'Open LedgerLoop morning, afternoon, and evening to log expenses—build a daily streak and stay under budget.',
+      caption: 'Check in morning, afternoon, and evening so every coffee, lunch, and bill stays accounted for.',
       narration:
-        'Welcome to LedgerLoop! Your daily habit starts on Home. Open the app at least three times a day—morning, afternoon, and evening—to log expenses in seconds, keep your budget clear, and build your streak.',
+        'Start on Home. Open LedgerLoop morning, afternoon, and evening to log expenses in seconds, keep your daily pace clear, and build your streak.',
       durationSec: 11,
     },
     {
       id: 'habits',
       targetTab: 'habits',
       title: '2. Money, Personal & Fitness Habits',
-      caption: 'Track Financial, Personal, and Fitness habits together—every checkoff earns XP and sweeps savings into goals.',
+      caption: 'Keep financial, personal, and fitness routines in one list—each checkoff extends your streak.',
       narration:
-        'Next, open Habits to build routines across three pillars: Money, Personal growth, and Fitness. Checking off habits grows your streak, earns XP levels, and can automatically sweep saved cash into your Savings Jars.',
+        'Next, open Habits to track routines across Money, Personal growth, and Fitness. Checking off habits earns XP and can sweep savings directly into your Savings Jars.',
       durationSec: 11,
     },
     {
       id: 'investments',
       targetTab: 'investments',
       title: '3. Country-Specific Investments',
-      caption: 'Select your country to create tailored accounts like Roth IRA, PPF, ISA, TFSA, or NISA and track returns.',
+      caption: 'Pick your country to set up local account types like Roth IRA, PPF, ISA, TFSA, or NISA.',
       narration:
-        'Visit the Investments tab and pick your country. You will immediately see local tax-smart account types—such as 401k and Roth IRA in the US, PPF and NPS in India, ISA in the UK, or NISA in Japan—ready to track.',
+        'Visit Investments and select your country. You will find local tax-advantaged account templates—like Roth IRA and 401k in the US, PPF and NPS in India, ISA in the UK, or NISA in Japan.',
       durationSec: 11,
     },
     {
       id: 'rewards',
       targetTab: 'goals',
       title: '4. Savings Jars, Dark Mode & Languages',
-      caption: 'Reach 100% of any Savings Jar to unlock rewards, switch languages anytime, and toggle Dark Mode in one click.',
+      caption: 'Pair savings targets with rewards, switch between light and dark themes, and pick from 6 languages.',
       narration:
-        'Finally, set fun rewards on your Savings Jars, earn achievement medals, and personalize your workspace anytime with Dark Mode and six supported languages. Ready to get started!',
+        'Finally, set personal rewards on your Savings Jars, collect achievement badges, and switch between Light or Dark mode and six languages whenever you like.',
       durationSec: 10,
     },
   ],
@@ -73,7 +73,7 @@ const TOUR_CHAPTERS: Record<'en' | 'es' | 'fr' | 'hi' | 'de' | 'ja', TourChapter
       title: '1. Registra gastos 3 veces al día',
       caption: 'Abre LedgerLoop por la mañana, tarde y noche para anotar gastos y proteger tu racha.',
       narration:
-        'Bienvenido a LedgerLoop. Abre la aplicación tres veces al día—mañana, tarde y noche—para registrar tus gastos rápidamente y mantener tu presupuesto al día.',
+        'Comienza en Inicio. Abre la aplicación tres veces al día—mañana, tarde y noche—para registrar tus gastos rápidamente y mantener tu presupuesto al día.',
       durationSec: 11,
     },
     {
@@ -111,7 +111,7 @@ const TOUR_CHAPTERS: Record<'en' | 'es' | 'fr' | 'hi' | 'de' | 'ja', TourChapter
       title: '1. Notez vos dépenses 3x par jour',
       caption: 'Ouvrez LedgerLoop matin, midi et soir pour garder un budget maîtrisé.',
       narration:
-        'Bienvenue sur LedgerLoop. Ouvrez l’application matin, après-midi et soir pour noter vos dépenses en quelques secondes et prolonger votre série.',
+        'Commencez sur Accueil. Ouvrez l’application matin, après-midi et soir pour noter vos dépenses en quelques secondes et prolonger votre série.',
       durationSec: 11,
     },
     {
@@ -149,7 +149,7 @@ const TOUR_CHAPTERS: Record<'en' | 'es' | 'fr' | 'hi' | 'de' | 'ja', TourChapter
       title: '1. दिन में 3 बार खर्च लिखें',
       caption: 'सुबह, दोपहर और शाम ऐप खोलें और अपने खर्च आसानी से दर्ज करें।',
       narration:
-        'LedgerLoop में आपका स्वागत है। दिन में कम से कम तीन बार—सुबह, दोपहर और शाम—ऐप खोलकर खर्च लिखें और अपनी स्ट्रीक बढ़ाएं।',
+        'होम से शुरुआत करें। दिन में तीन बार—सुबह, दोपहर और शाम—ऐप खोलकर खर्च लिखें और अपनी स्ट्रीक बढ़ाएं।',
       durationSec: 11,
     },
     {
@@ -187,7 +187,7 @@ const TOUR_CHAPTERS: Record<'en' | 'es' | 'fr' | 'hi' | 'de' | 'ja', TourChapter
       title: '1. Ausgaben 3x täglich erfassen',
       caption: 'Öffne LedgerLoop morgens, mittags und abends für volle Budgetkontrolle.',
       narration:
-        'Willkommen bei LedgerLoop! Öffne die App dreimal am Tag—morgens, mittags und abends—um Ausgaben schnell festzuhalten.',
+        'Starte auf der Startseite. Öffne die App dreimal am Tag—morgens, mittags und abends—um Ausgaben schnell festzuhalten.',
       durationSec: 11,
     },
     {
@@ -225,7 +225,7 @@ const TOUR_CHAPTERS: Record<'en' | 'es' | 'fr' | 'hi' | 'de' | 'ja', TourChapter
       title: '1. 1日3回の支出記録',
       caption: '朝・昼・夜にアプリを開いて支出を記録し、連続記録を伸ばしましょう。',
       narration:
-        'LedgerLoopへようこそ。朝・昼・夜の1日3回アプリを開いて支出を記録し、無理なく家計管理を続けましょう。',
+        'ホームから始めましょう。朝・昼・夜の1日3回アプリを開いて支出を記録し、無理なく家計管理を続けましょう。',
       durationSec: 11,
     },
     {
@@ -268,12 +268,12 @@ function playChime() {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(523.25, ctx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(659.25, ctx.currentTime + 0.14);
-    gain.gain.setValueAtTime(0.06, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+    gain.gain.setValueAtTime(0.05, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start();
-    osc.stop(ctx.currentTime + 0.32);
+    osc.stop(ctx.currentTime + 0.3);
   } catch {
     // Ignore audio context restriction
   }
@@ -309,7 +309,6 @@ export function AppTourModal({
   const chapters = useMemo(() => TOUR_CHAPTERS[language] || TOUR_CHAPTERS.en, [language]);
   const activeChapter = chapters[chapterIdx] || chapters[0];
 
-  // Stop speech synthesis cleanly on close/unmount
   useEffect(() => {
     if (!open) {
       if ('speechSynthesis' in window) {
@@ -325,7 +324,6 @@ export function AppTourModal({
     };
   }, [open]);
 
-  // Trigger audio narration when chapter changes while open & playing & unmuted
   useEffect(() => {
     if (!open || !playing || muted) {
       if ('speechSynthesis' in window) {
@@ -352,7 +350,6 @@ export function AppTourModal({
     }
   }, [open, playing, muted, chapterIdx, activeChapter, language, speed]);
 
-  // Smooth video timeline & animated canvas walkthrough loop
   useEffect(() => {
     if (!open) return;
     let rafId = 0;
@@ -410,23 +407,22 @@ export function AppTourModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-xs">
       <div
         role="dialog"
         aria-label="LedgerLoop Video and Audio Walkthrough"
-        className="w-full max-w-4xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]"
+        className="w-full max-w-4xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]"
       >
-        {/* Top bar */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+        <div className="px-6 py-4 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center shrink-0">
-              <Compass className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+            <div className="w-9 h-9 rounded-lg bg-[#F6F5F1] dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700 flex items-center justify-center shrink-0">
+              <Compass className="w-4 h-4 text-emerald-800 dark:text-emerald-400" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-base font-display font-bold text-slate-900 dark:text-slate-100 truncate">
+              <h2 className="text-base font-display font-bold text-stone-900 dark:text-zinc-100 truncate">
                 {t.tourWelcomeTitle}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-xs text-stone-500 dark:text-zinc-400 truncate">
                 {t.tourWelcomeDesc}
               </p>
             </div>
@@ -439,17 +435,15 @@ export function AppTourModal({
               onClose();
             }}
             aria-label="Close tour"
-            className="p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="p-2 text-stone-500 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-100 rounded-lg hover:bg-stone-100 dark:hover:bg-zinc-800 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Interactive Video Stage + Chapter Sidebar */}
         <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Animated Video Canvas */}
           <div className="lg:col-span-8 space-y-3">
-            <div className="relative rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-slate-950">
+            <div className="relative rounded-xl border border-stone-200 dark:border-zinc-800 overflow-hidden bg-zinc-950">
               <canvas
                 ref={canvasRef}
                 width={760}
@@ -457,18 +451,16 @@ export function AppTourModal({
                 className="w-full h-auto block"
               />
 
-              {/* Live Subtitles / Captions Bar */}
-              <div className="bg-slate-900/95 border-t border-slate-800 px-4 py-3 text-xs text-slate-100 leading-relaxed flex items-start gap-2.5">
-                <Sparkles className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              <div className="bg-zinc-900/95 border-t border-zinc-800 px-4 py-3 text-xs text-zinc-100 leading-relaxed flex items-start gap-2.5">
+                <Volume2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <p>{activeChapter.narration}</p>
               </div>
             </div>
 
-            {/* Video Transport & Audio Controls */}
-            <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 space-y-2.5">
-              <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div className="bg-[#FAF9F6] dark:bg-zinc-800/70 border border-stone-200 dark:border-zinc-800 rounded-xl px-4 py-3 space-y-2.5">
+              <div className="h-1.5 w-full bg-stone-200 dark:bg-zinc-700 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-emerald-600 transition-all duration-100 rounded-full"
+                  className="h-full bg-emerald-700 dark:bg-emerald-500 transition-all duration-100 rounded-full"
                   style={{ width: `${Math.min(100, Math.round(progress * 100))}%` }}
                 />
               </div>
@@ -478,7 +470,7 @@ export function AppTourModal({
                   <button
                     type="button"
                     onClick={handleTogglePlay}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 dark:bg-emerald-700 dark:hover:bg-emerald-600 rounded-lg cursor-pointer whitespace-nowrap"
                   >
                     {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                     <span>{playing ? 'Pause' : 'Play'}</span>
@@ -495,16 +487,16 @@ export function AppTourModal({
                         lastSpokenIdxRef.current = -1;
                       }
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-stone-700 dark:text-zinc-200 border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 rounded-lg hover:bg-stone-100 dark:hover:bg-zinc-800 cursor-pointer whitespace-nowrap"
                   >
-                    {muted ? <VolumeX className="w-3.5 h-3.5 text-red-500" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-600" />}
-                    <span>{muted ? 'Audio Muted' : 'Audio On'}</span>
+                    {muted ? <VolumeX className="w-3.5 h-3.5 text-red-500" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />}
+                    <span>{muted ? 'Muted' : 'Audio On'}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setSpeed((s) => (s === 1 ? 1.25 : 1))}
-                    className="px-2.5 py-1.5 text-xs font-mono tabular-nums font-medium text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg cursor-pointer"
+                    className="px-2.5 py-1.5 text-xs font-mono tabular-nums font-medium text-stone-700 dark:text-zinc-200 border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 rounded-lg cursor-pointer"
                   >
                     {speed}x
                   </button>
@@ -516,24 +508,23 @@ export function AppTourModal({
                     onNavigateTab(activeChapter.targetTab);
                     onComplete();
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-400 hover:underline cursor-pointer whitespace-nowrap"
                 >
-                  Open this section now
+                  Open this view
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Chapters List */}
           <div className="lg:col-span-4 space-y-2.5">
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Guided Chapters ({chapterIdx + 1}/{chapters.length})
+            <p className="text-xs font-semibold text-stone-500 dark:text-zinc-400">
+              Chapters ({chapterIdx + 1}/{chapters.length})
             </p>
             {chapters.map((ch, idx) => {
               const active = idx === chapterIdx;
               const Icon =
-                idx === 0 ? Flame : idx === 1 ? Sparkles : idx === 2 ? Landmark : Target;
+                idx === 0 ? Flame : idx === 1 ? CheckCircle2 : idx === 2 ? Landmark : Target;
               return (
                 <button
                   key={ch.id}
@@ -541,21 +532,21 @@ export function AppTourModal({
                   onClick={() => selectChapter(idx)}
                   className={`w-full text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${
                     active
-                      ? 'border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 dark:border-emerald-500'
-                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                      ? 'border-emerald-700 bg-emerald-50/60 dark:bg-emerald-950/35 dark:border-emerald-600'
+                      : 'border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#FAF9F6] dark:hover:bg-zinc-800/60'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <Icon
                       className={`w-4 h-4 shrink-0 ${
-                        active ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400'
+                        active ? 'text-emerald-800 dark:text-emerald-400' : 'text-stone-400'
                       }`}
                     />
-                    <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    <span className="text-xs font-semibold text-stone-900 dark:text-zinc-100">
                       {ch.title}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+                  <p className="text-[11px] text-stone-600 dark:text-zinc-400 mt-1.5 leading-relaxed">
                     {ch.caption}
                   </p>
                 </button>
@@ -564,15 +555,14 @@ export function AppTourModal({
           </div>
         </div>
 
-        {/* Footer Actions */}
-        <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-900">
+        <div className="px-6 py-4 border-t border-stone-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 bg-[#FAF9F6] dark:bg-zinc-900">
           <button
             type="button"
             onClick={() => {
               if ('speechSynthesis' in window) window.speechSynthesis.cancel();
               onComplete();
             }}
-            className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 cursor-pointer"
+            className="text-xs font-medium text-stone-500 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
           >
             {t.skipTour}
           </button>
@@ -582,7 +572,7 @@ export function AppTourModal({
               type="button"
               disabled={chapterIdx === 0}
               onClick={() => selectChapter(Math.max(0, chapterIdx - 1))}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-stone-700 dark:text-zinc-200 border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 rounded-lg disabled:opacity-40 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               {t.prevStep}
@@ -592,7 +582,7 @@ export function AppTourModal({
               <button
                 type="button"
                 onClick={() => selectChapter(chapterIdx + 1)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-slate-900 dark:bg-emerald-700 hover:bg-slate-800 dark:hover:bg-emerald-600 rounded-lg cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-stone-900 dark:bg-emerald-700 hover:bg-stone-800 dark:hover:bg-emerald-600 rounded-lg cursor-pointer"
               >
                 {t.nextStep}
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -604,7 +594,7 @@ export function AppTourModal({
                   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                   onComplete();
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 dark:bg-emerald-700 dark:hover:bg-emerald-600 rounded-lg cursor-pointer"
               >
                 {t.finishTour}
               </button>
@@ -629,18 +619,18 @@ function drawWalkthroughFrame(
 
   const w = canvas.width;
   const h = canvas.height;
-  const bg = isDark ? '#0b1120' : '#f8fafc';
-  const card = isDark ? '#111827' : '#ffffff';
-  const border = isDark ? '#1e293b' : '#e2e8f0';
-  const text = isDark ? '#f1f5f9' : '#0f172a';
-  const muted = isDark ? '#94a3b8' : '#64748b';
-  const accent = '#059669';
+  const bg = isDark ? '#111214' : '#f6f5f1';
+  const card = isDark ? '#18181b' : '#ffffff';
+  const border = isDark ? '#27272a' : '#e7e5e4';
+  const text = isDark ? '#f4f4f5' : '#1c1917';
+  const muted = isDark ? '#a1a1aa' : '#78716c';
+  const accent = isDark ? '#10b981' : '#065f46';
 
   ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Simulated App Sidebar
+  // Sidebar matching real workspace
   ctx.fillStyle = card;
   ctx.fillRect(0, 0, 168, h);
   ctx.strokeStyle = border;
@@ -651,25 +641,25 @@ function drawWalkthroughFrame(
   ctx.stroke();
 
   ctx.fillStyle = text;
-  ctx.font = 'bold 16px sans-serif';
+  ctx.font = 'bold 15px sans-serif';
   ctx.fillText('LedgerLoop', 22, 34);
 
   const navNames = ['Home', 'Spending', 'Habits', 'Investments', 'Savings Jars'];
   const activeNavIdx = chapterIdx === 0 ? 0 : chapterIdx === 1 ? 2 : chapterIdx === 2 ? 3 : 4;
   navNames.forEach((label, i) => {
-    const y = 66 + i * 42;
+    const y = 68 + i * 42;
     const isAct = i === activeNavIdx;
     if (isAct) {
-      ctx.fillStyle = accent;
-      roundRect(ctx, 14, y - 16, 140, 32, 8);
+      ctx.fillStyle = isDark ? '#047857' : '#1c1917';
+      roundRect(ctx, 14, y - 16, 140, 32, 7);
       ctx.fill();
     }
     ctx.fillStyle = isAct ? '#ffffff' : muted;
-    ctx.font = isAct ? 'bold 12px sans-serif' : '12px sans-serif';
+    ctx.font = isAct ? '600 12px sans-serif' : '500 12px sans-serif';
     ctx.fillText(label, 28, y + 4);
   });
 
-  // Top Header in Video
+  // Top Header
   ctx.fillStyle = card;
   ctx.fillRect(169, 0, w - 169, 52);
   ctx.strokeStyle = border;
@@ -679,165 +669,162 @@ function drawWalkthroughFrame(
   ctx.stroke();
 
   ctx.fillStyle = text;
-  ctx.font = 'bold 14px sans-serif';
-  ctx.fillText(chapters[chapterIdx]?.title || 'Guided Tour', 192, 31);
+  ctx.font = '600 13px sans-serif';
+  ctx.fillText(chapters[chapterIdx]?.title || 'Quick Tour', 192, 31);
 
-  // Animated main viewport per chapter
   const px = 192;
   const py = 74;
   const pw = w - 216;
 
   if (chapterIdx === 0) {
-    // Chapter 1: 3x Daily Expense Slots filling up smoothly
-    drawCard(ctx, px, py, pw, 128, card, border);
+    // Unified 3x Daily Check-In + Pace Bar
+    drawCard(ctx, px, py, pw, 120, card, border);
     ctx.fillStyle = text;
-    ctx.font = 'bold 14px sans-serif';
-    ctx.fillText('Today’s 3x Expense Check-In', px + 20, py + 30);
+    ctx.font = '600 13px sans-serif';
+    ctx.fillText('Today’s 3x Expense Rhythm', px + 20, py + 28);
 
-    const slots = ['Morning · Coffee $4.50', 'Afternoon · Lunch $13.00', 'Evening · Groceries $28.40'];
     const filledCount = progress < 0.25 ? 1 : progress < 0.6 ? 2 : 3;
+    ctx.fillStyle = accent;
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText(`${filledCount}/3 logged`, px + pw - 96, py + 28);
+
+    const slots = ['Morning · Coffee $4.50', 'Midday · Lunch $13.00', 'Evening · Market $28.40'];
     slots.forEach((slotLabel, i) => {
       const sx = px + 20 + i * 165;
-      const sy = py + 52;
+      const sy = py + 48;
       const done = i < filledCount;
-      drawCard(ctx, sx, sy, 152, 56, done ? (isDark ? '#064e3b' : '#ecfdf5') : bg, done ? accent : border);
-      ctx.fillStyle = done ? (isDark ? '#a7f3d0' : '#065f46') : muted;
-      ctx.font = 'bold 11px sans-serif';
-      ctx.fillText(done ? '✓ Logged' : 'Tap to Log', sx + 12, sy + 22);
+      if (i > 0) {
+        ctx.strokeStyle = border;
+        ctx.beginPath();
+        ctx.moveTo(sx - 10, sy + 4);
+        ctx.lineTo(sx - 10, sy + 52);
+        ctx.stroke();
+      }
+      ctx.fillStyle = done ? accent : muted;
+      ctx.font = '600 11px sans-serif';
+      ctx.fillText(done ? '✓ Logged' : 'Pending', sx + 4, sy + 20);
       ctx.fillStyle = text;
       ctx.font = '11px sans-serif';
-      ctx.fillText(slotLabel.slice(0, 19), sx + 12, sy + 42);
+      ctx.fillText(slotLabel.slice(0, 21), sx + 4, sy + 40);
     });
 
-    // Animated KPI + Bar Chart
-    drawCard(ctx, px, py + 148, pw, 165, card, border);
+    drawCard(ctx, px, py + 138, pw, 174, card, border);
     ctx.fillStyle = muted;
     ctx.font = '12px sans-serif';
-    ctx.fillText('Live Daily Budget Pace', px + 20, py + 176);
-    for (let b = 0; b < 10; b++) {
-      const bh = 36 + Math.sin(b * 0.9 + progress * 2) * 28 + 20;
-      ctx.fillStyle = b === 9 ? accent : isDark ? '#334155' : '#cbd5e1';
-      roundRect(ctx, px + 24 + b * 48, py + 292 - bh, 28, bh, 4);
+    ctx.fillText('14-Day Daily Spending vs. Allowance', px + 20, py + 166);
+    for (let b = 0; b < 12; b++) {
+      const bh = 32 + Math.sin(b * 0.8 + progress * 2) * 26 + 22;
+      ctx.fillStyle = b >= 10 ? accent : isDark ? '#52525b' : '#292524';
+      roundRect(ctx, px + 24 + b * 41, py + 292 - bh, 22, bh, 3);
       ctx.fill();
     }
   } else if (chapterIdx === 1) {
-    // Chapter 2: Financial, Personal & Fitness Habits
-    const pills = ['All', 'Money', 'Personal', 'Fitness'];
+    const tabs = ['All', 'Money', 'Personal', 'Fitness'];
     const activeTab = Math.min(3, Math.floor(progress * 4));
-    pills.forEach((p, i) => {
-      const tx = px + i * 102;
-      drawCard(ctx, tx, py, 92, 34, i === activeTab ? accent : card, i === activeTab ? accent : border);
-      ctx.fillStyle = i === activeTab ? '#ffffff' : text;
-      ctx.font = 'bold 12px sans-serif';
-      ctx.fillText(p, tx + 22, py + 21);
+    drawCard(ctx, px, py, 336, 36, isDark ? '#27272a' : '#e7e5e4', border);
+    tabs.forEach((label, i) => {
+      const tx = px + 4 + i * 82;
+      if (i === activeTab) {
+        ctx.fillStyle = card;
+        roundRect(ctx, tx, py + 4, 80, 28, 6);
+        ctx.fill();
+      }
+      ctx.fillStyle = i === activeTab ? text : muted;
+      ctx.font = '600 11px sans-serif';
+      ctx.fillText(label, tx + 16, py + 22);
     });
 
     const items = [
-      { cat: 'Money', title: 'Brew Coffee at Home (+$5.50 saved)', xp: '+30 XP' },
+      { cat: 'Money', title: 'Brew Coffee at Home (+$5.50)', xp: '+30 XP' },
       { cat: 'Personal', title: 'Read 20 Pages Before Bed', xp: '+25 XP' },
-      { cat: 'Fitness', title: '30-Min Morning Run or Walk', xp: '+35 XP' },
+      { cat: 'Fitness', title: '30-Minute Walk or Workout', xp: '+35 XP' },
     ];
+    drawCard(ctx, px, py + 54, pw, 250, card, border);
     items.forEach((item, i) => {
-      const iy = py + 52 + i * 86;
+      const iy = py + 70 + i * 78;
+      if (i > 0) {
+        ctx.strokeStyle = border;
+        ctx.beginPath();
+        ctx.moveTo(px + 20, iy - 8);
+        ctx.lineTo(px + pw - 20, iy - 8);
+        ctx.stroke();
+      }
       const checked = progress > 0.25 + i * 0.22;
-      drawCard(ctx, px, iy, pw, 72, card, checked ? accent : border);
       ctx.fillStyle = checked ? accent : bg;
-      roundRect(ctx, px + 18, iy + 22, 26, 26, 6);
+      roundRect(ctx, px + 20, iy + 14, 24, 24, 6);
       ctx.fill();
       if (checked) {
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 14px sans-serif';
-        ctx.fillText('✓', px + 25, iy + 40);
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText('✓', px + 27, iy + 31);
       }
       ctx.fillStyle = muted;
       ctx.font = '11px sans-serif';
-      ctx.fillText(item.cat, px + 58, iy + 27);
+      ctx.fillText(item.cat, px + 58, iy + 20);
       ctx.fillStyle = text;
-      ctx.font = 'bold 13px sans-serif';
-      ctx.fillText(item.title, px + 58, iy + 48);
+      ctx.font = '600 13px sans-serif';
+      ctx.fillText(item.title, px + 58, iy + 40);
       ctx.fillStyle = accent;
-      ctx.font = 'bold 12px monospace';
-      ctx.fillText(item.xp, px + pw - 74, iy + 40);
+      ctx.font = '600 12px monospace';
+      ctx.fillText(item.xp, px + pw - 74, iy + 32);
     });
   } else if (chapterIdx === 2) {
-    // Chapter 3: Country-specific Investments
-    drawCard(ctx, px, py, pw, 76, card, border);
+    drawCard(ctx, px, py, pw, 80, card, border);
     ctx.fillStyle = muted;
     ctx.font = '11px sans-serif';
-    ctx.fillText('Country Selector', px + 18, py + 26);
-    const countries = ['United States (401k / Roth IRA)', 'India (PPF / NPS / SIP)', 'UK (Stocks & Shares ISA)', 'Japan (NISA / iDeCo)'];
+    ctx.fillText('Selected Country & Popular Accounts', px + 20, py + 26);
+    const countries = [
+      'United States · 401(k), Roth IRA, HSA',
+      'India · PPF, NPS, ELSS, SIP Mutual Funds',
+      'United Kingdom · Stocks & Shares ISA, SIPP',
+      'Japan · NISA, iDeCo',
+    ];
     const cIdx = Math.min(3, Math.floor(progress * 4));
     ctx.fillStyle = text;
-    ctx.font = 'bold 15px sans-serif';
-    ctx.fillText(countries[cIdx], px + 18, py + 54);
+    ctx.font = '600 14px sans-serif';
+    ctx.fillText(countries[cIdx], px + 20, py + 54);
 
-    drawCard(ctx, px, py + 94, pw, 215, card, border);
+    drawCard(ctx, px, py + 98, pw, 212, card, border);
     ctx.fillStyle = text;
-    ctx.font = 'bold 14px sans-serif';
-    ctx.fillText('Portfolio Growth Trajectory', px + 18, py + 122);
+    ctx.font = '600 13px sans-serif';
+    ctx.fillText('Long-Term Contribution & Portfolio Growth', px + 20, py + 126);
 
     ctx.strokeStyle = accent;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
     const steps = 18;
     for (let s = 0; s <= Math.floor(steps * Math.max(0.15, progress)); s++) {
       const gx = px + 24 + (s / steps) * (pw - 48);
-      const gy = py + 278 - Math.pow(s / steps, 1.35) * 125;
+      const gy = py + 280 - Math.pow(s / steps, 1.35) * 124;
       if (s === 0) ctx.moveTo(gx, gy);
       else ctx.lineTo(gx, gy);
     }
     ctx.stroke();
   } else {
-    // Chapter 4: Savings Jars + Dark Mode + Languages
     drawCard(ctx, px, py, pw, 130, card, border);
     ctx.fillStyle = text;
-    ctx.font = 'bold 14px sans-serif';
-    ctx.fillText('Emergency Buffer Savings Jar', px + 20, py + 32);
+    ctx.font = '600 13px sans-serif';
+    ctx.fillText('Emergency Buffer · Savings Jar', px + 20, py + 32);
     const pct = Math.min(100, Math.round(58 + progress * 42));
     ctx.fillStyle = bg;
-    roundRect(ctx, px + 20, py + 54, pw - 40, 18, 9);
+    roundRect(ctx, px + 20, py + 54, pw - 40, 14, 7);
     ctx.fill();
     ctx.fillStyle = accent;
-    roundRect(ctx, px + 20, py + 54, Math.max(24, ((pw - 40) * pct) / 100), 18, 9);
+    roundRect(ctx, px + 20, py + 54, Math.max(24, ((pw - 40) * pct) / 100), 14, 7);
     ctx.fill();
     ctx.fillStyle = accent;
-    ctx.font = 'bold 12px monospace';
-    ctx.fillText(`${pct}% Complete · Reward: Weekend Celebration + Streak Freeze`, px + 20, py + 100);
+    ctx.font = '600 12px monospace';
+    ctx.fillText(`${pct}% · Unlocks Weekend Dinner Reward`, px + 20, py + 98);
 
-    drawCard(ctx, px, py + 150, pw / 2 - 8, 130, card, border);
+    drawCard(ctx, px, py + 148, pw, 152, card, border);
     ctx.fillStyle = text;
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText('Light & Dark Themes', px + 18, py + 184);
+    ctx.font = '600 13px sans-serif';
+    ctx.fillText('Personalize Workspace Anytime', px + 20, py + 182);
     ctx.fillStyle = muted;
     ctx.font = '12px sans-serif';
-    ctx.fillText('Switch smoothly anytime', px + 18, py + 208);
-
-    drawCard(ctx, px + pw / 2 + 8, py + 150, pw / 2 - 8, 130, card, border);
-    ctx.fillStyle = text;
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText('6 Languages Ready', px + pw / 2 + 26, py + 184);
-    ctx.fillStyle = muted;
-    ctx.font = '12px sans-serif';
-    ctx.fillText('EN · ES · FR · HI · DE · JA', px + pw / 2 + 26, py + 208);
+    ctx.fillText('Theme: Light & Dark Mode', px + 20, py + 214);
+    ctx.fillText('Languages: EN · ES · FR · HI · DE · JA', px + 20, py + 240);
   }
-
-  // Animated pointer cursor demonstrating interactivity
-  const cursorX = px + 90 + Math.sin(progress * Math.PI * 2) * 140 + 120;
-  const cursorY = py + 95 + Math.cos(progress * Math.PI * 2) * 55;
-  ctx.fillStyle = '#0f172a';
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(cursorX, cursorY);
-  ctx.lineTo(cursorX + 14, cursorY + 11);
-  ctx.lineTo(cursorX + 6, cursorY + 12);
-  ctx.lineTo(cursorX + 9, cursorY + 20);
-  ctx.lineTo(cursorX + 4, cursorY + 21);
-  ctx.lineTo(cursorX + 1, cursorY + 13);
-  ctx.lineTo(cursorX - 4, cursorY + 17);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
 }
 
 function drawCard(

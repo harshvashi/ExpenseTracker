@@ -208,3 +208,44 @@ export const WeeklyCoachingRequestSchema = z.object({
 });
 
 export type WeeklyCoachingRequest = z.infer<typeof WeeklyCoachingRequestSchema>;
+
+export const EmailSignInSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email('Enter a valid email address.')
+    .max(160, 'Email is too long.'),
+  password: z
+    .string()
+    .min(6, 'Password must be at least 6 characters.')
+    .max(128, 'Password must be 128 characters or fewer.'),
+});
+
+export const EmailSignUpSchema = z.object({
+  displayName: z
+    .string()
+    .transform((v) => sanitizePlainText(v, VALIDATION_LIMITS.DISPLAY_NAME_MAX))
+    .pipe(z.string().min(1, 'Your name is required.').max(VALIDATION_LIMITS.DISPLAY_NAME_MAX)),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email('Enter a valid email address.')
+    .max(160, 'Email is too long.'),
+  password: z
+    .string()
+    .min(8, 'Use at least 8 characters for your password.')
+    .max(128, 'Password must be 128 characters or fewer.')
+    .regex(/[A-Za-z]/, 'Include at least one letter in your password.')
+    .regex(/[0-9]/, 'Include at least one number in your password.'),
+});
+
+export const PinCodeSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{4,6}$/, 'PIN must be 4 to 6 numeric digits.');
+
+export const SESSION_TIMEOUT_OPTIONS = [5, 15, 30, 60] as const;
+export type SessionTimeoutMinutes = (typeof SESSION_TIMEOUT_OPTIONS)[number];
+

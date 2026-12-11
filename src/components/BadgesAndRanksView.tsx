@@ -31,35 +31,35 @@ export function BadgesAndRanksView({ context, unlockedBadges }: BadgesAndRanksVi
 
   return (
     <div className="space-y-8">
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
+      <section className="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-xl p-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+            <p className="text-xs font-medium text-emerald-800 dark:text-emerald-400">
               Level {levelInfo.level} · {levelInfo.rankTitle}
             </p>
-            <h2 className="text-2xl font-display font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              Your Badges &amp; Levels
+            <h2 className="text-2xl font-display font-bold tracking-tight text-stone-900 dark:text-zinc-100">
+              Badges &amp; Milestones
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              Earn XP every time you log expenses, complete daily habits, invest, or fill a savings jar.
+            <p className="text-sm text-stone-600 dark:text-zinc-400">
+              Earn points each time you log expenses, check off habits, invest, or reach savings targets.
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-6 shrink-0 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 pt-4 lg:pt-0 lg:pl-6">
+          <div className="grid grid-cols-3 gap-6 shrink-0 border-t lg:border-t-0 lg:border-l border-stone-200 dark:border-zinc-800 pt-4 lg:pt-0 lg:pl-6">
             <div>
-              <span className="text-xs text-slate-500 dark:text-slate-400 block">Total XP</span>
-              <span className="text-lg font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
-                {profile.xp.toLocaleString()}
+              <span className="text-xs text-stone-500 dark:text-zinc-400 block">Points</span>
+              <span className="text-lg font-mono tabular-nums font-semibold text-stone-900 dark:text-zinc-100">
+                {profile.xp.toLocaleString()} XP
               </span>
             </div>
             <div>
-              <span className="text-xs text-slate-500 dark:text-slate-400 block">Badges Earned</span>
-              <span className="text-lg font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
+              <span className="text-xs text-stone-500 dark:text-zinc-400 block">Badges</span>
+              <span className="text-lg font-mono tabular-nums font-semibold text-emerald-800 dark:text-emerald-400">
                 {unlockedCount}/{BADGE_CATALOG.length}
               </span>
             </div>
             <div>
-              <span className="text-xs text-slate-500 dark:text-slate-400 block">Saved via Habits</span>
-              <span className="text-lg font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
+              <span className="text-xs text-stone-500 dark:text-zinc-400 block">Habit Savings</span>
+              <span className="text-lg font-mono tabular-nums font-semibold text-stone-900 dark:text-zinc-100">
                 {formatMoney(profile.totalHabitSavedCents, profile.currency, true)}
               </span>
             </div>
@@ -68,17 +68,17 @@ export function BadgesAndRanksView({ context, unlockedBadges }: BadgesAndRanksVi
 
         <div className="mt-6 space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-slate-700 dark:text-slate-300">
-              Next Level: Level {levelInfo.level + 1} (
+            <span className="font-medium text-stone-700 dark:text-zinc-300">
+              Next rank: Level {levelInfo.level + 1} (
               {RANK_TITLES[Math.min(levelInfo.level, RANK_TITLES.length - 1)]})
             </span>
-            <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
+            <span className="font-mono tabular-nums text-stone-500 dark:text-zinc-400">
               {levelInfo.xpIntoLevel} / {levelInfo.nextLevelXp - levelInfo.currentFloorXp} XP ({levelInfo.pct}%)
             </span>
           </div>
-          <div className="h-2.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div className="h-2 w-full bg-stone-100 dark:bg-zinc-800 rounded-full overflow-hidden">
             <div
-              className="h-full bg-emerald-600 rounded-full transition-all duration-300"
+              className="h-full bg-emerald-700 dark:bg-emerald-500 rounded-full transition-all duration-300"
               style={{ width: `${Math.max(3, levelInfo.pct)}%` }}
             />
           </div>
@@ -87,10 +87,10 @@ export function BadgesAndRanksView({ context, unlockedBadges }: BadgesAndRanksVi
 
       <section className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h3 className="text-base font-display font-semibold text-slate-900 dark:text-slate-100">
-            Achievement Badges
+          <h3 className="text-base font-display font-semibold text-stone-900 dark:text-zinc-100">
+            All Badges
           </h3>
-          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-stone-200/70 dark:bg-zinc-800 rounded-lg">
             {(['All', 'Consistency', 'Savings', 'Mastery'] as const).map((tab) => (
               <button
                 key={tab}
@@ -98,8 +98,8 @@ export function BadgesAndRanksView({ context, unlockedBadges }: BadgesAndRanksVi
                 onClick={() => setFilter(tab)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   filter === tab
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                    ? 'bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 shadow-xs'
+                    : 'text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-100'
                 }`}
               >
                 {tab}
@@ -118,13 +118,13 @@ export function BadgesAndRanksView({ context, unlockedBadges }: BadgesAndRanksVi
             return (
               <div
                 key={badge.key}
-                className={`bg-white dark:bg-slate-900 border rounded-xl p-5 flex items-start gap-4 transition-colors ${
+                className={`bg-white dark:bg-zinc-900 border rounded-xl p-5 flex items-start gap-4 transition-colors ${
                   isUnlocked
-                    ? 'border-slate-200 dark:border-slate-800'
-                    : 'border-slate-200/80 dark:border-slate-800/70 opacity-85'
+                    ? 'border-stone-200 dark:border-zinc-800'
+                    : 'border-stone-200/80 dark:border-zinc-800/70 opacity-85'
                 }`}
               >
-                <div className="w-16 h-16 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 overflow-hidden shrink-0 relative">
+                <div className="w-14 h-14 rounded-lg border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 overflow-hidden shrink-0 relative">
                   {!imgBroken ? (
                     <img
                       src={badge.image}
@@ -135,46 +135,46 @@ export function BadgesAndRanksView({ context, unlockedBadges }: BadgesAndRanksVi
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <Award className={`w-7 h-7 ${isUnlocked ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400'}`} />
+                      <Award className={`w-6 h-6 ${isUnlocked ? 'text-emerald-800 dark:text-emerald-400' : 'text-stone-400'}`} />
                     </div>
                   )}
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center justify-between gap-2 text-xs text-stone-500 dark:text-zinc-400">
                     <span>
                       {badge.category} · {badge.xpHint}
                     </span>
                     {isUnlocked ? (
-                      <span className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400 shrink-0">
+                      <span className="inline-flex items-center gap-1 font-medium text-emerald-800 dark:text-emerald-400 shrink-0">
                         <CheckCircle2 className="w-3.5 h-3.5" />
-                        Unlocked
+                        Earned
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-slate-400 shrink-0">
+                      <span className="inline-flex items-center gap-1 text-stone-400 shrink-0">
                         <Lock className="w-3 h-3" />
                         Locked
                       </span>
                     )}
                   </div>
-                  <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mt-1 truncate">
+                  <h4 className="text-sm font-semibold text-stone-900 dark:text-zinc-100 mt-1 truncate">
                     {badge.title}
                   </h4>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-1">
+                  <p className="text-xs text-stone-600 dark:text-zinc-400 leading-relaxed mt-1">
                     {badge.description}
                   </p>
 
                   {!isUnlocked && (
                     <div className="mt-3 space-y-1">
-                      <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                      <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-stone-500 dark:text-zinc-400">
                         <span>Progress</span>
                         <span>
                           {evalResult.progress} / {evalResult.target}
                         </span>
                       </div>
-                      <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                      <div className="h-1.5 w-full bg-stone-100 dark:bg-zinc-800 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-slate-800 dark:bg-emerald-500 rounded-full"
+                          className="h-full bg-stone-800 dark:bg-emerald-500 rounded-full"
                           style={{ width: `${Math.max(4, pct)}%` }}
                         />
                       </div>

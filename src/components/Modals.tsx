@@ -28,14 +28,17 @@ import {
   HabitInputSchema,
   InvestmentContributionSchema,
   InvestmentInputSchema,
+  PinCodeSchema,
+  SESSION_TIMEOUT_OPTIONS,
   SettingsInputSchema,
   TransactionInputSchema,
+  type SessionTimeoutMinutes,
 } from '../validation/schemas';
 
 const INPUT_CLS =
-  'w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600';
+  'w-full px-3 py-2 text-sm bg-white dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 border border-stone-200 dark:border-zinc-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700';
 
-const LABEL_CLS = 'block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1';
+const LABEL_CLS = 'block text-xs font-medium text-stone-700 dark:text-zinc-300 mb-1';
 
 interface TransactionModalProps {
   open: boolean;
@@ -114,11 +117,11 @@ export function TransactionModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-slate-950/70 backdrop-blur-[1px]">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/45 dark:bg-zinc-950/70 backdrop-blur-[1px]">
+      <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between">
           <div>
-            <h2 className="text-base font-display font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="text-base font-display font-semibold text-stone-900 dark:text-zinc-100">
               {editing ? 'Edit Spending Entry' : 'Add Expense or Income'}
             </h2>
             {!editing && (
@@ -131,14 +134,14 @@ export function TransactionModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="p-1.5 text-stone-500 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-stone-100 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+          <div className="grid grid-cols-2 gap-1 p-1 bg-stone-100 dark:bg-zinc-800 rounded-lg">
             <button
               type="button"
               onClick={() => {
@@ -147,8 +150,8 @@ export function TransactionModal({
               }}
               className={`py-2 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                 type === 'expense'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400'
+                  ? 'bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 shadow-xs'
+                  : 'text-stone-600 dark:text-zinc-400'
               }`}
             >
               Expense
@@ -161,8 +164,8 @@ export function TransactionModal({
               }}
               className={`py-2 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                 type === 'income'
-                  ? 'bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-400 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400'
+                  ? 'bg-white dark:bg-zinc-900 text-emerald-800 dark:text-emerald-400 shadow-xs'
+                  : 'text-stone-600 dark:text-zinc-400'
               }`}
             >
               Income
@@ -171,7 +174,7 @@ export function TransactionModal({
 
           {!editing && type === 'expense' && (
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
+              <span className="text-[11px] font-medium text-stone-500 dark:text-zinc-400 block">
                 Quick fill
               </span>
               <div className="grid grid-cols-4 gap-2">
@@ -185,7 +188,7 @@ export function TransactionModal({
                       setAmountStr(preset.amount);
                       setIsEssential(preset.essential);
                     }}
-                    className="py-1.5 px-2 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-emerald-500 cursor-pointer"
+                    className="py-1.5 px-2 text-xs font-medium border border-stone-200 dark:border-zinc-700 rounded-lg bg-stone-50 dark:bg-zinc-800 text-stone-700 dark:text-zinc-200 hover:border-emerald-500 cursor-pointer"
                   >
                     {preset.label}
                   </button>
@@ -266,12 +269,12 @@ export function TransactionModal({
           </div>
 
           {type === 'expense' && (
-            <label className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+            <label className="flex items-center gap-2.5 text-xs text-stone-700 dark:text-zinc-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={isEssential}
                 onChange={(e) => setIsEssential(e.target.checked)}
-                className="rounded border-slate-300 dark:border-slate-600 text-emerald-700 focus:ring-emerald-600"
+                className="rounded border-stone-300 dark:border-zinc-600 text-emerald-700 focus:ring-emerald-600"
               />
               Everyday essential (rent, groceries, bills, transit, health)
             </label>
@@ -283,14 +286,14 @@ export function TransactionModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-stone-600 dark:text-zinc-300 hover:text-stone-900 dark:hover:text-white rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 dark:bg-emerald-700 hover:bg-slate-800 dark:hover:bg-emerald-600 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+              className="px-4 py-2 text-xs font-semibold text-white bg-stone-900 dark:bg-emerald-700 hover:bg-stone-800 dark:hover:bg-emerald-600 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
             >
               {saving ? 'Saving...' : editing ? 'Save Changes' : 'Save Entry'}
             </button>
@@ -388,17 +391,17 @@ export function HabitModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-slate-950/70 backdrop-blur-[1px]">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <h2 className="text-base font-display font-semibold text-slate-900 dark:text-slate-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/45 dark:bg-zinc-950/70 backdrop-blur-[1px]">
+      <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between">
+          <h2 className="text-base font-display font-semibold text-stone-900 dark:text-zinc-100">
             {editing ? 'Edit Habit' : 'Create a Daily Habit'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="p-1.5 text-stone-500 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-stone-100 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -408,7 +411,7 @@ export function HabitModal({
           {/* Habit Pillar Selector */}
           <div>
             <label className={LABEL_CLS}>Habit Type</label>
-            <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+            <div className="grid grid-cols-3 gap-1 p-1 bg-stone-100 dark:bg-zinc-800 rounded-lg">
               {(
                 [
                   { id: 'financial', label: 'Money' },
@@ -427,8 +430,8 @@ export function HabitModal({
                   }}
                   className={`py-2 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                     category === cat.id
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400'
+                      ? 'bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 shadow-xs'
+                      : 'text-stone-600 dark:text-zinc-400'
                   }`}
                 >
                   {cat.label}
@@ -439,7 +442,7 @@ export function HabitModal({
 
           {!editing && (
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
+              <span className="text-[11px] font-medium text-stone-500 dark:text-zinc-400 block">
                 Quick ideas
               </span>
               <div className="grid grid-cols-2 gap-2">
@@ -453,7 +456,7 @@ export function HabitModal({
                       setSaveStr(idea.save);
                       setXpReward(idea.xp);
                     }}
-                    className="text-left p-2 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-emerald-500 cursor-pointer truncate"
+                    className="text-left p-2 text-xs font-medium border border-stone-200 dark:border-zinc-700 rounded-lg bg-stone-50 dark:bg-zinc-800 text-stone-700 dark:text-zinc-200 hover:border-emerald-500 cursor-pointer truncate"
                   >
                     + {idea.title}
                   </button>
@@ -556,7 +559,7 @@ export function HabitModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-stone-600 dark:text-zinc-300 hover:text-stone-900 dark:hover:text-white rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
             >
               Cancel
             </button>
@@ -629,17 +632,17 @@ export function GoalModal({ open, currency, onClose, onSave }: GoalModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-slate-950/70 backdrop-blur-[1px]">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <h2 className="text-base font-display font-semibold text-slate-900 dark:text-slate-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/45 dark:bg-zinc-950/70 backdrop-blur-[1px]">
+      <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between">
+          <h2 className="text-base font-display font-semibold text-stone-900 dark:text-zinc-100">
             New Savings Jar
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="p-1.5 text-stone-500 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-stone-100 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -719,14 +722,14 @@ export function GoalModal({ open, currency, onClose, onSave }: GoalModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-stone-600 dark:text-zinc-300 hover:text-stone-900 dark:hover:text-white rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 dark:bg-emerald-700 hover:bg-slate-800 dark:hover:bg-emerald-600 rounded-lg cursor-pointer disabled:opacity-60"
+              className="px-4 py-2 text-xs font-semibold text-white bg-stone-900 dark:bg-emerald-700 hover:bg-stone-800 dark:hover:bg-emerald-600 rounded-lg cursor-pointer disabled:opacity-60"
             >
               {saving ? 'Creating...' : 'Create Savings Jar'}
             </button>
@@ -782,17 +785,17 @@ export function ContributeGoalModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-slate-950/70 backdrop-blur-[1px]">
-      <div className="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <h2 className="text-base font-display font-semibold text-slate-900 dark:text-slate-100 truncate">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/45 dark:bg-zinc-950/70 backdrop-blur-[1px]">
+      <div className="w-full max-w-sm bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between">
+          <h2 className="text-base font-display font-semibold text-stone-900 dark:text-zinc-100 truncate">
             Add to: {goal.title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="p-1.5 text-stone-500 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-stone-100 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -807,7 +810,7 @@ export function ContributeGoalModal({
                 className={`py-2 text-xs font-mono tabular-nums font-medium border rounded-lg cursor-pointer ${
                   amountStr === String(preset)
                     ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300'
-                    : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    : 'border-stone-200 dark:border-zinc-700 text-stone-700 dark:text-zinc-300 hover:bg-stone-50 dark:hover:bg-stone-800'
                 }`}
               >
                 +{sym}
@@ -837,7 +840,7 @@ export function ContributeGoalModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-stone-600 dark:text-zinc-300 hover:text-stone-900 dark:hover:text-white rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
             >
               Cancel
             </button>
@@ -950,17 +953,17 @@ export function InvestmentModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-slate-950/70 backdrop-blur-[1px]">
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden max-h-[92vh] overflow-y-auto">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <h2 className="text-base font-display font-semibold text-slate-900 dark:text-slate-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/45 dark:bg-zinc-950/70 backdrop-blur-[1px]">
+      <div className="w-full max-w-lg bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden max-h-[92vh] overflow-y-auto">
+        <div className="px-6 py-4 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between">
+          <h2 className="text-base font-display font-semibold text-stone-900 dark:text-zinc-100">
             {editing ? 'Edit Investment Account' : 'Create Investment Account'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="p-1.5 text-stone-500 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-stone-100 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -1103,7 +1106,7 @@ export function InvestmentModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-stone-600 dark:text-zinc-300 hover:text-stone-900 dark:hover:text-white rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
             >
               Cancel
             </button>
@@ -1166,17 +1169,17 @@ export function ContributeInvestmentModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-slate-950/70 backdrop-blur-[1px]">
-      <div className="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <h2 className="text-base font-display font-semibold text-slate-900 dark:text-slate-100 truncate">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/45 dark:bg-zinc-950/70 backdrop-blur-[1px]">
+      <div className="w-full max-w-sm bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between">
+          <h2 className="text-base font-display font-semibold text-stone-900 dark:text-zinc-100 truncate">
             Invest in {account.accountName}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="p-1.5 text-stone-500 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-stone-100 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -1191,7 +1194,7 @@ export function ContributeInvestmentModal({
                 className={`py-2 text-xs font-mono tabular-nums font-medium border rounded-lg cursor-pointer ${
                   amountStr === String(preset)
                     ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300'
-                    : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    : 'border-stone-200 dark:border-zinc-700 text-stone-700 dark:text-zinc-300 hover:bg-stone-50 dark:hover:bg-stone-800'
                 }`}
               >
                 +{sym}
@@ -1219,7 +1222,7 @@ export function ContributeInvestmentModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-stone-600 dark:text-zinc-300 hover:text-stone-900 dark:hover:text-white rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
             >
               Cancel
             </button>
@@ -1239,10 +1242,17 @@ export function ContributeInvestmentModal({
 
 interface SettingsModalProps {
   open: boolean;
+  uid: string;
   profile: UserProfile;
   currentLanguage: LanguageCode;
   currentTheme: ThemeMode;
   currentCountry: CountryCode;
+  currentTimeoutMinutes: SessionTimeoutMinutes;
+  hasPinConfigured: boolean;
+  onSavePin: (pin: string) => Promise<void>;
+  onClearPin: () => void;
+  onLockNow: () => void;
+  onUpdateTimeout: (minutes: SessionTimeoutMinutes) => void;
   onClose: () => void;
   onSave: (payload: {
     displayName: string;
@@ -1261,6 +1271,12 @@ export function SettingsModal({
   currentLanguage,
   currentTheme,
   currentCountry,
+  currentTimeoutMinutes,
+  hasPinConfigured,
+  onSavePin,
+  onClearPin,
+  onLockNow,
+  onUpdateTimeout,
   onClose,
   onSave,
 }: SettingsModalProps) {
@@ -1270,6 +1286,9 @@ export function SettingsModal({
   const [country, setCountry] = useState<CountryCode>(currentCountry);
   const [language, setLanguage] = useState<LanguageCode>(currentLanguage);
   const [theme, setTheme] = useState<ThemeMode>(currentTheme);
+  const [timeoutMinutes, setTimeoutMinutes] = useState<SessionTimeoutMinutes>(currentTimeoutMinutes);
+  const [pinInput, setPinInput] = useState('');
+  const [pinMsg, setPinMsg] = useState<string | null>(null);
   const [dailyReminderEnabled, setDailyReminderEnabled] = useState(
     profile.dailyReminderEnabled !== false,
   );
@@ -1277,6 +1296,19 @@ export function SettingsModal({
   const [error, setError] = useState<string | null>(null);
 
   if (!open) return null;
+
+  async function handleSavePinClick() {
+    setError(null);
+    setPinMsg(null);
+    const parsed = PinCodeSchema.safeParse(pinInput);
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message || 'PIN must be 4 to 6 digits.');
+      return;
+    }
+    await onSavePin(parsed.data);
+    setPinInput('');
+    setPinMsg('Quick PIN updated on this device.');
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -1301,6 +1333,7 @@ export function SettingsModal({
 
     setSaving(true);
     try {
+      onUpdateTimeout(timeoutMinutes);
       await onSave({
         displayName: validated.data.displayName,
         currency: validated.data.currency,
@@ -1319,17 +1352,17 @@ export function SettingsModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 dark:bg-slate-950/70 backdrop-blur-[1px]">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden max-h-[92vh] overflow-y-auto">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <h2 className="text-base font-display font-semibold text-slate-900 dark:text-slate-100">
-            Personal Settings
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/45 dark:bg-zinc-950/70 backdrop-blur-[1px]">
+      <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden max-h-[92vh] overflow-y-auto">
+        <div className="px-6 py-4 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between">
+          <h2 className="text-base font-display font-semibold text-stone-900 dark:text-zinc-100">
+            Personal Settings &amp; Security
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close settings"
-            className="p-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="p-1.5 text-stone-500 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-stone-100 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -1411,7 +1444,7 @@ export function SettingsModal({
 
           <div>
             <label className={LABEL_CLS}>Appearance Theme</label>
-            <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+            <div className="grid grid-cols-2 gap-2 p-1 bg-stone-100 dark:bg-zinc-800 rounded-lg">
               {(['light', 'dark'] as const).map((mode) => (
                 <button
                   key={mode}
@@ -1419,8 +1452,8 @@ export function SettingsModal({
                   onClick={() => setTheme(mode)}
                   className={`py-2 text-xs font-medium rounded-md capitalize cursor-pointer ${
                     theme === mode
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400'
+                      ? 'bg-white dark:bg-zinc-900 text-stone-900 dark:text-zinc-100 shadow-xs'
+                      : 'text-stone-600 dark:text-zinc-400'
                   }`}
                 >
                   {mode} Mode
@@ -1429,12 +1462,82 @@ export function SettingsModal({
             </div>
           </div>
 
-          <label className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+          {/* Security: Auto-Logout & Device PIN */}
+          <div className="pt-3 border-t border-stone-200 dark:border-zinc-800 space-y-3">
+            <div>
+              <label className={LABEL_CLS}>Automatic Session Timeout (Inactivity Logout)</label>
+              <select
+                value={timeoutMinutes}
+                onChange={(e) => setTimeoutMinutes(Number(e.target.value) as SessionTimeoutMinutes)}
+                className={INPUT_CLS}
+              >
+                {SESSION_TIMEOUT_OPTIONS.map((mins) => (
+                  <option key={mins} value={mins}>
+                    Log out automatically after {mins} minutes idle
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="p-3.5 rounded-lg bg-[#FAF9F6] dark:bg-zinc-800/50 border border-stone-200 dark:border-zinc-700 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-stone-800 dark:text-zinc-200">
+                  Quick Unlock PIN ({hasPinConfigured ? 'Active on device' : 'Not set'})
+                </span>
+                {hasPinConfigured && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onLockNow();
+                      }}
+                      className="text-[11px] font-medium text-emerald-800 dark:text-emerald-400 hover:underline cursor-pointer"
+                    >
+                      Lock now
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClearPin();
+                        setPinMsg('Quick PIN removed from this device.');
+                      }}
+                      className="text-[11px] font-medium text-red-600 dark:text-red-400 hover:underline cursor-pointer"
+                    >
+                      Remove PIN
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={6}
+                  value={pinInput}
+                  onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder={hasPinConfigured ? 'Enter new 4–6 digit PIN' : 'Set 4–6 digit PIN'}
+                  className={`${INPUT_CLS} font-mono`}
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleSavePinClick()}
+                  className="px-3.5 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 dark:bg-emerald-700 dark:hover:bg-emerald-600 rounded-lg whitespace-nowrap cursor-pointer"
+                >
+                  {hasPinConfigured ? 'Change PIN' : 'Set PIN'}
+                </button>
+              </div>
+              {pinMsg && <p className="text-[11px] text-emerald-700 dark:text-emerald-400">{pinMsg}</p>}
+            </div>
+          </div>
+
+          <label className="flex items-center gap-2.5 text-xs text-stone-700 dark:text-zinc-300 cursor-pointer">
             <input
               type="checkbox"
               checked={dailyReminderEnabled}
               onChange={(e) => setDailyReminderEnabled(e.target.checked)}
-              className="rounded border-slate-300 dark:border-slate-600 text-emerald-700 focus:ring-emerald-600"
+              className="rounded border-stone-300 dark:border-zinc-600 text-emerald-700 focus:ring-emerald-600"
             />
             Notify me to open the app and log expenses 3 times daily
           </label>
@@ -1444,14 +1547,14 @@ export function SettingsModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-stone-600 dark:text-zinc-300 hover:text-stone-900 dark:hover:text-white rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 dark:bg-emerald-700 hover:bg-slate-800 dark:hover:bg-emerald-600 rounded-lg cursor-pointer disabled:opacity-60"
+              className="px-4 py-2 text-xs font-semibold text-white bg-stone-900 dark:bg-emerald-700 hover:bg-stone-800 dark:hover:bg-emerald-600 rounded-lg cursor-pointer disabled:opacity-60"
             >
               {saving ? 'Saving...' : 'Save Settings'}
             </button>
