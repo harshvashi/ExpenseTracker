@@ -239,7 +239,7 @@ service cloud.firestore {
             'lastCheckinDate', 'totalHabitsCompleted', 'totalHabitSavedCents', 'updatedAt'
           ]) &&
             incoming().xp >= existing().xp &&
-            incoming().xp <= existing().xp + 2500 &&
+            incoming().xp <= existing().xp + 2600 &&
             incoming().level >= existing().level &&
             incoming().level <= existing().level + 5 &&
             incoming().currentStreak <= existing().currentStreak + 1 &&
@@ -267,7 +267,7 @@ service cloud.firestore {
 
       match /transactions/{txId} {
         allow get: if isValidId(userId) && isValidId(txId) && isOwner(userId);
-        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId);
         allow create: if isValidId(userId) && isValidId(txId) &&
           isVerifiedOwner(userId) &&
           isValidTransaction(incoming(), userId) &&
@@ -288,7 +288,7 @@ service cloud.firestore {
 
       match /habits/{habitId} {
         allow get: if isValidId(userId) && isValidId(habitId) && isOwner(userId);
-        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId);
         allow create: if isValidId(userId) && isValidId(habitId) &&
           isVerifiedOwner(userId) &&
           isValidHabit(incoming(), userId) &&
@@ -322,7 +322,7 @@ service cloud.firestore {
 
       match /habitLogs/{logId} {
         allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId);
-        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId);
         allow create: if isValidId(userId) && isValidId(logId) &&
           isVerifiedOwner(userId) &&
           isValidHabitLog(incoming(), userId, logId) &&
@@ -336,7 +336,7 @@ service cloud.firestore {
 
       match /goals/{goalId} {
         allow get: if isValidId(userId) && isValidId(goalId) && isOwner(userId);
-        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId);
         allow create: if isValidId(userId) && isValidId(goalId) &&
           isVerifiedOwner(userId) &&
           isValidSavingsGoal(incoming(), userId) &&
@@ -360,7 +360,7 @@ service cloud.firestore {
 
       match /badges/{badgeKey} {
         allow get: if isValidId(userId) && isValidId(badgeKey) && isOwner(userId);
-        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId);
         allow create: if isValidId(userId) && isValidId(badgeKey) &&
           isVerifiedOwner(userId) &&
           isValidUnlockedBadge(incoming(), userId, badgeKey) &&
@@ -372,7 +372,7 @@ service cloud.firestore {
 
       match /notifications/{notifId} {
         allow get: if isValidId(userId) && isValidId(notifId) && isOwner(userId);
-        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId);
         allow create: if isValidId(userId) && isValidId(notifId) &&
           isVerifiedOwner(userId) &&
           isValidNotification(incoming(), userId) &&
@@ -389,7 +389,7 @@ service cloud.firestore {
 
       match /checkins/{dateKey} {
         allow get: if isValidId(userId) && isValidId(dateKey) && isOwner(userId);
-        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId);
         allow create: if isValidId(userId) && isValidId(dateKey) &&
           isVerifiedOwner(userId) &&
           isValidDailyCheckin(incoming(), userId, dateKey) &&

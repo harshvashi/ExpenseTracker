@@ -118,7 +118,7 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
       return snap.data() as UserProfile;
     }
     const displayName = sanitizeText(user.displayName || user.email?.split('@')[0] || 'Ledger Member', VALIDATION_LIMITS.DISPLAY_NAME_MAX, 'Ledger Member');
-    const email = sanitizeText(user.email || 'member@example.com', 160);
+    const email = sanitizeText(user.email || 'member@example.com', 160, 'member@example.com');
     const initialProfile: UserProfile = {
       uid: user.uid,
       displayName,
@@ -467,13 +467,13 @@ export async function addTransaction(
     const batch = writeBatch(db);
     batch.set(doc(db, 'users', uid, 'transactions', txId), {
       ownerId: uid,
-      type: input.type,
+      type: parsed.type,
       amountCents: safeAmount,
-      category: input.category,
+      category: parsed.category,
       merchant: safeMerchant,
       note: safeNote,
       occurredOn: safeDate,
-      isEssential: Boolean(input.isEssential),
+      isEssential: parsed.isEssential,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
