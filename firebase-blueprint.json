@@ -58,6 +58,24 @@
         "demoSeeded": {
           "type": "boolean"
         },
+        "country": {
+          "type": "string",
+          "enum": ["US", "IN", "UK", "CA", "AU", "DE", "JP", "SG", "OTHER"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "es", "fr", "hi", "de", "ja"]
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "tourCompleted": {
+          "type": "boolean"
+        },
+        "dailyReminderEnabled": {
+          "type": "boolean"
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -170,6 +188,10 @@
           "minLength": 1,
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["financial", "personal", "fitness"]
         },
         "title": {
           "type": "string",
@@ -472,6 +494,76 @@
         }
       },
       "required": ["ownerId", "checkinDate", "xpEarned", "createdAt"]
+    },
+    "InvestmentAccount": {
+      "title": "InvestmentAccount",
+      "description": "Country-specific investment account owned by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "country": {
+          "type": "string",
+          "enum": ["US", "IN", "UK", "CA", "AU", "DE", "JP", "SG", "OTHER"]
+        },
+        "accountType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "accountName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "institution": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "balanceCents": {
+          "type": "integer"
+        },
+        "contributedCents": {
+          "type": "integer"
+        },
+        "monthlyAutoCents": {
+          "type": "integer"
+        },
+        "riskLevel": {
+          "type": "string",
+          "enum": ["conservative", "balanced", "growth"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "country",
+        "accountType",
+        "accountName",
+        "institution",
+        "balanceCents",
+        "contributedCents",
+        "monthlyAutoCents",
+        "riskLevel",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -506,6 +598,10 @@
     "/users/{userId}/checkins/{dateKey}": {
       "schema": { "$ref": "#/entities/DailyCheckin" },
       "description": "Daily check-in ledger for streak tracking."
+    },
+    "/users/{userId}/investments/{investmentId}": {
+      "schema": { "$ref": "#/entities/InvestmentAccount" },
+      "description": "User's country-specific investment accounts and contribution tracking."
     }
   }
 }

@@ -40,32 +40,31 @@ export function CashflowAndHabitChart({
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-slate-500">
-            {activeDay.label} · Daily Pace Target {formatMoney(dailyTargetCents, currency, true)}
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            {activeDay.label} · Daily Target {formatMoney(dailyTargetCents, currency, true)}
           </p>
           <div className="flex items-baseline gap-3 mt-1">
-            <span className="text-xl font-semibold font-mono tabular-nums text-slate-900">
+            <span className="text-xl font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100">
               {formatMoney(activeDay.daySpent, currency)}
             </span>
-            <span className="text-xs font-medium text-emerald-700 font-mono tabular-nums">
-              {activeDay.dayHabits} {activeDay.dayHabits === 1 ? 'habit' : 'habits'} completed
+            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400 font-mono tabular-nums">
+              {activeDay.dayHabits} {activeDay.dayHabits === 1 ? 'habit' : 'habits'} done
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-4 text-xs text-slate-500">
+        <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-xs bg-slate-900 inline-block" />
+            <span className="w-2.5 h-2.5 rounded-xs bg-slate-900 dark:bg-slate-200 inline-block" />
             Daily Spend
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-xs bg-emerald-600 inline-block" />
-            Under Pace + Habit
+            On Track + Habit
           </span>
         </div>
       </div>
 
       <div className="relative pt-2">
-        {/* Daily budget pace dashed rule */}
         <div
           className="absolute left-0 right-0 border-t border-dashed border-amber-500/70 pointer-events-none z-10"
           style={{ top: `${targetLineY + 8}px` }}
@@ -79,11 +78,11 @@ export function CashflowAndHabitChart({
               day.daySpent === 0
                 ? day.dayHabits > 0
                   ? 'bg-emerald-500'
-                  : 'bg-slate-200'
+                  : 'bg-slate-200 dark:bg-slate-700'
                 : underPace && day.dayHabits > 0
                   ? 'bg-emerald-600'
                   : underPace
-                    ? 'bg-slate-800'
+                    ? 'bg-slate-800 dark:bg-slate-300'
                     : 'bg-red-500';
 
             return (
@@ -99,12 +98,14 @@ export function CashflowAndHabitChart({
                 <div className="w-full flex flex-col items-center justify-end flex-1">
                   <div
                     className={`w-full max-w-[22px] rounded-t-sm transition-opacity duration-150 ${barColor} ${
-                      isHovered ? 'opacity-100 ring-2 ring-slate-900/20' : 'opacity-85 group-hover:opacity-100'
+                      isHovered
+                        ? 'opacity-100 ring-2 ring-slate-900/20 dark:ring-white/25'
+                        : 'opacity-85 group-hover:opacity-100'
                     }`}
                     style={{ height: `${barHeight}px` }}
                   />
                 </div>
-                <span className="mt-2 text-[10px] font-mono tabular-nums text-slate-400">
+                <span className="mt-2 text-[10px] font-mono tabular-nums text-slate-400 dark:text-slate-500">
                   {idx % 2 === 0 || idx === 13 ? day.date.slice(8) : ''}
                 </span>
               </button>
@@ -137,8 +138,8 @@ export function CategoryBreakdownList({ transactions, currency }: CategoryBreakd
 
   if (grouped.length === 0) {
     return (
-      <div className="py-6 text-sm text-slate-500">
-        Log expenses this month to see category pacing here.
+      <div className="py-6 text-sm text-slate-500 dark:text-slate-400">
+        Add expenses this month to see where your money goes.
       </div>
     );
   }
@@ -150,14 +151,14 @@ export function CategoryBreakdownList({ transactions, currency }: CategoryBreakd
         return (
           <div key={category} className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-slate-700">{category}</span>
-              <span className="font-mono tabular-nums text-slate-600">
+              <span className="font-medium text-slate-700 dark:text-slate-300">{category}</span>
+              <span className="font-mono tabular-nums text-slate-600 dark:text-slate-400">
                 {formatMoney(cents, currency, true)} · {pct}%
               </span>
             </div>
-            <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
               <div
-                className="h-full bg-slate-900 rounded-full transition-all duration-300"
+                className="h-full bg-slate-900 dark:bg-emerald-500 rounded-full transition-all duration-300"
                 style={{ width: `${Math.max(4, pct)}%` }}
               />
             </div>
@@ -184,9 +185,9 @@ export function ConsistencyHeatmap({ habitLogs, transactions }: ConsistencyHeatm
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between text-xs text-slate-500">
-        <span>35-Day Discipline Matrix</span>
-        <span>Habit completions &amp; ledger check-ins</span>
+      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <span>35-Day Habit Calendar</span>
+        <span>Daily check-ins &amp; completions</span>
       </div>
       <div className="grid grid-cols-7 gap-2">
         {cells.map((cell) => {
@@ -196,14 +197,14 @@ export function ConsistencyHeatmap({ habitLogs, transactions }: ConsistencyHeatm
               : cell.score >= 2
                 ? 'bg-emerald-500 border-emerald-600'
                 : cell.score >= 1
-                  ? 'bg-emerald-200 border-emerald-300'
-                  : 'bg-slate-100 border-slate-200';
+                  ? 'bg-emerald-200 dark:bg-emerald-900/70 border-emerald-300 dark:border-emerald-700'
+                  : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700';
           return (
             <div
               key={cell.date}
-              title={`${cell.date}: ${cell.habitsCount} habits, ${cell.txCount} ledger entries`}
+              title={`${cell.date}: ${cell.habitsCount} habits, ${cell.txCount} expenses`}
               className={`h-8 rounded-md border flex items-center justify-center text-[11px] font-mono tabular-nums ${tone} ${
-                cell.score >= 2 ? 'text-white' : 'text-slate-500'
+                cell.score >= 2 ? 'text-white' : 'text-slate-500 dark:text-slate-400'
               }`}
             >
               {cell.date.slice(8)}

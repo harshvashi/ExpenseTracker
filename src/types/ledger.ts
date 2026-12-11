@@ -1,4 +1,7 @@
 export type CurrencyCode = 'USD' | 'EUR' | 'GBP' | 'INR' | 'CAD' | 'AUD' | 'JPY';
+export type LanguageCode = 'en' | 'es' | 'fr' | 'hi' | 'de' | 'ja';
+export type ThemeMode = 'light' | 'dark';
+export type CountryCode = 'US' | 'IN' | 'UK' | 'CA' | 'AU' | 'DE' | 'JP' | 'SG' | 'OTHER';
 
 export const CURRENCY_META: Record<CurrencyCode, { symbol: string; label: string; locale: string }> = {
   USD: { symbol: '$', label: 'US Dollar ($)', locale: 'en-US' },
@@ -8,6 +11,126 @@ export const CURRENCY_META: Record<CurrencyCode, { symbol: string; label: string
   CAD: { symbol: 'CA$', label: 'Canadian Dollar (CA$)', locale: 'en-CA' },
   AUD: { symbol: 'A$', label: 'Australian Dollar (A$)', locale: 'en-AU' },
   JPY: { symbol: '¥', label: 'Japanese Yen (¥)', locale: 'ja-JP' },
+};
+
+export const LANGUAGE_META: Record<LanguageCode, { label: string; speechLocale: string }> = {
+  en: { label: 'English', speechLocale: 'en-US' },
+  es: { label: 'Español', speechLocale: 'es-ES' },
+  fr: { label: 'Français', speechLocale: 'fr-FR' },
+  hi: { label: 'हिन्दी', speechLocale: 'hi-IN' },
+  de: { label: 'Deutsch', speechLocale: 'de-DE' },
+  ja: { label: '日本語', speechLocale: 'ja-JP' },
+};
+
+export interface CountryInvestmentOption {
+  type: string;
+  taxBenefit: string;
+  typicalUse: string;
+}
+
+export const COUNTRY_META: Record<
+  CountryCode,
+  {
+    name: string;
+    defaultCurrency: CurrencyCode;
+    accounts: CountryInvestmentOption[];
+  }
+> = {
+  US: {
+    name: 'United States',
+    defaultCurrency: 'USD',
+    accounts: [
+      { type: '401(k) / Employer Plan', taxBenefit: 'Pre-tax or Roth + employer match', typicalUse: 'Long-term retirement core' },
+      { type: 'Roth IRA', taxBenefit: 'Tax-free growth & withdrawals', typicalUse: 'Individual retirement compounding' },
+      { type: 'Traditional IRA', taxBenefit: 'Tax-deductible contributions', typicalUse: 'Tax-deferred retirement' },
+      { type: 'HSA (Health Savings)', taxBenefit: 'Triple tax advantage', typicalUse: 'Medical & retirement reserve' },
+      { type: '529 Education Plan', taxBenefit: 'Tax-free education growth', typicalUse: 'Tuition & learning savings' },
+      { type: 'Taxable Brokerage', taxBenefit: 'Full liquidity & no age lock', typicalUse: 'Index ETFs, stocks & bonds' },
+    ],
+  },
+  IN: {
+    name: 'India',
+    defaultCurrency: 'INR',
+    accounts: [
+      { type: 'PPF (Public Provident Fund)', taxBenefit: 'EEE tax-free status (Sec 80C)', typicalUse: 'Safe 15-year government backing' },
+      { type: 'NPS (National Pension System)', taxBenefit: 'Extra 80CCD(1B) tax deduction', typicalUse: 'Low-cost retirement pension' },
+      { type: 'ELSS Tax-Saver Mutual Fund', taxBenefit: '3-year lock-in + 80C deduction', typicalUse: 'Equity wealth building' },
+      { type: 'SIP Mutual Funds', taxBenefit: 'Disciplined rupee-cost averaging', typicalUse: 'Goal-based index & flexi-cap funds' },
+      { type: 'Demat / Equity Stocks', taxBenefit: 'Direct ownership & dividends', typicalUse: 'Direct shares & ETFs' },
+      { type: 'Fixed Deposit / Sovereign Gold', taxBenefit: 'Predictable capital preservation', typicalUse: 'Near-term reserve & gold hedge' },
+    ],
+  },
+  UK: {
+    name: 'United Kingdom',
+    defaultCurrency: 'GBP',
+    accounts: [
+      { type: 'Stocks & Shares ISA', taxBenefit: 'Tax-free gains & dividends (£20k/yr)', typicalUse: 'Flexible long-term ETFs' },
+      { type: 'Lifetime ISA (LISA)', taxBenefit: '25% government bonus up to £1k/yr', typicalUse: 'First home or age-60 fund' },
+      { type: 'Cash ISA', taxBenefit: 'Tax-free guaranteed interest', typicalUse: 'Emergency or short-term cash' },
+      { type: 'SIPP (Personal Pension)', taxBenefit: 'Tax relief on contributions', typicalUse: 'Retirement portfolio' },
+      { type: 'General Investment Account', taxBenefit: 'Unlimited contribution room', typicalUse: 'Overflow stocks & funds' },
+    ],
+  },
+  CA: {
+    name: 'Canada',
+    defaultCurrency: 'CAD',
+    accounts: [
+      { type: 'TFSA (Tax-Free Savings)', taxBenefit: '100% tax-free growth & withdrawals', typicalUse: 'Flexible investing & emergency fund' },
+      { type: 'RRSP (Retirement Savings)', taxBenefit: 'Tax-deductible contributions', typicalUse: 'Retirement tax optimization' },
+      { type: 'FHSA (First Home Savings)', taxBenefit: 'Tax-deductible in, tax-free out', typicalUse: 'First home down payment' },
+      { type: 'RESP (Education Savings)', taxBenefit: '20% CESG government grant', typicalUse: 'Education funding' },
+      { type: 'Non-Registered Brokerage', taxBenefit: 'No contribution limits', typicalUse: 'General ETF & stock investing' },
+    ],
+  },
+  AU: {
+    name: 'Australia',
+    defaultCurrency: 'AUD',
+    accounts: [
+      { type: 'Superannuation (Super)', taxBenefit: 'Concessional 15% tax rate', typicalUse: 'Retirement wealth engine' },
+      { type: 'CHESS Brokerage Account', taxBenefit: 'Franking credit dividends', typicalUse: 'ASX & global ETFs' },
+      { type: 'First Home Super Saver', taxBenefit: 'Concessional tax savings', typicalUse: 'First property deposit' },
+      { type: 'High-Yield Savings / Term', taxBenefit: 'Government deposit guarantee', typicalUse: 'Liquid safety buffer' },
+    ],
+  },
+  DE: {
+    name: 'Germany',
+    defaultCurrency: 'EUR',
+    accounts: [
+      { type: 'ETF Sparplan (Depot)', taxBenefit: 'Sparerpauschbetrag €1,000 allowance', typicalUse: 'Automated monthly MSCI/FTSE ETFs' },
+      { type: 'Direkt-Depot / Brokerage', taxBenefit: 'Flexible equity & bond trading', typicalUse: 'Long-term portfolio' },
+      { type: 'Tagesgeld / Festgeld', taxBenefit: 'EU €100k deposit protection', typicalUse: 'High-interest cash reserve' },
+      { type: 'Rürup / Betriebliche Altersvorsorge', taxBenefit: 'Tax-deductible retirement premiums', typicalUse: 'Pension supplement' },
+    ],
+  },
+  JP: {
+    name: 'Japan',
+    defaultCurrency: 'JPY',
+    accounts: [
+      { type: 'NISA (Tsumitate & Growth)', taxBenefit: 'Permanent tax-free investment gains', typicalUse: 'Core index funds & equities' },
+      { type: 'iDeCo (Individual Pension)', taxBenefit: 'Full income-tax deduction', typicalUse: 'Long-term retirement savings' },
+      { type: 'Tokutei Koza (Specific Account)', taxBenefit: 'Automatic withholding convenience', typicalUse: 'General stocks & ETFs' },
+    ],
+  },
+  SG: {
+    name: 'Singapore',
+    defaultCurrency: 'USD',
+    accounts: [
+      { type: 'CPF Special / Retirement Top-Up', taxBenefit: 'Guaranteed yield + tax relief', typicalUse: 'Safe retirement compounding' },
+      { type: 'SRS (Supplementary Retirement)', taxBenefit: 'Dollar-for-dollar tax relief', typicalUse: 'Tax-advantaged ETF/fund investing' },
+      { type: 'CDP / Global Brokerage', taxBenefit: 'Zero capital gains tax', typicalUse: 'REITs, STI & global ETFs' },
+      { type: 'Singapore Savings Bonds / T-Bills', taxBenefit: 'Sovereign-backed yield', typicalUse: 'Low-risk liquidity ladder' },
+    ],
+  },
+  OTHER: {
+    name: 'Other / Global',
+    defaultCurrency: 'USD',
+    accounts: [
+      { type: 'Retirement / Pension Account', taxBenefit: 'Long-term tax-advantaged growth', typicalUse: 'Retirement core' },
+      { type: 'Index Fund / ETF Portfolio', taxBenefit: 'Broad global diversification', typicalUse: 'Automated wealth building' },
+      { type: 'Individual Brokerage Account', taxBenefit: 'Flexible deposits & withdrawals', typicalUse: 'Stocks, ETFs & bonds' },
+      { type: 'Bonds & High-Yield Reserve', taxBenefit: 'Capital stability & interest', typicalUse: 'Medium-term goals' },
+    ],
+  },
 };
 
 export const CATEGORIES = [
@@ -27,8 +150,10 @@ export const CATEGORIES = [
 export type TransactionCategory = (typeof CATEGORIES)[number];
 export type TransactionType = 'expense' | 'income';
 export type HabitFrequency = 'daily' | 'weekdays' | 'weekly';
+export type HabitCategory = 'financial' | 'personal' | 'fitness';
 export type GoalStatus = 'active' | 'completed';
 export type NotificationKind = 'weekly_summary' | 'badge_unlocked' | 'milestone_reached' | 'streak_alert';
+export type InvestmentRiskLevel = 'conservative' | 'balanced' | 'growth';
 
 // Validation constants synchronized verbatim with firebase-blueprint.json & firestore.rules
 export const VALIDATION_LIMITS = {
@@ -42,8 +167,12 @@ export const VALIDATION_LIMITS = {
   HABIT_DESC_MAX: 200,
   GOAL_TITLE_MAX: 80,
   REWARD_TITLE_MAX: 80,
+  INVESTMENT_NAME_MAX: 80,
+  INVESTMENT_INSTITUTION_MAX: 80,
+  INVESTMENT_TYPE_MAX: 80,
   MAX_AMOUNT_CENTS: 100_000_000,
   MAX_GOAL_CENTS: 1_000_000_000,
+  MAX_INVESTMENT_CENTS: 10_000_000_000,
   MIN_XP_REWARD: 5,
   MAX_XP_REWARD: 500,
   MIN_GOAL_XP_BONUS: 25,
@@ -65,6 +194,11 @@ export interface UserProfile {
   totalHabitsCompleted: number;
   totalHabitSavedCents: number;
   demoSeeded: boolean;
+  country?: CountryCode;
+  language?: LanguageCode;
+  theme?: ThemeMode;
+  tourCompleted?: boolean;
+  dailyReminderEnabled?: boolean;
   createdAt?: unknown;
   updatedAt?: unknown;
 }
@@ -86,6 +220,7 @@ export interface Transaction {
 export interface Habit {
   id: string;
   ownerId: string;
+  category?: HabitCategory;
   title: string;
   description: string;
   frequency: HabitFrequency;
@@ -122,6 +257,22 @@ export interface SavingsGoal {
   rewardTitle: string;
   xpBonus: number;
   status: GoalStatus;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface InvestmentAccount {
+  id: string;
+  ownerId: string;
+  country: CountryCode;
+  accountType: string;
+  accountName: string;
+  institution: string;
+  balanceCents: number;
+  contributedCents: number;
+  monthlyAutoCents: number;
+  riskLevel: InvestmentRiskLevel;
+  notes: string;
   createdAt?: unknown;
   updatedAt?: unknown;
 }
@@ -177,12 +328,12 @@ export const BADGE_MEDAL_IMAGES = {
 export const BADGE_CATALOG: BadgeDefinition[] = [
   {
     key: 'first_step',
-    title: 'First Ledger Entry',
-    description: 'Log your first expense or income transaction to open your ledger.',
+    title: 'First Expense Logged',
+    description: 'Log your first expense or income entry to kick off your money tracker.',
     category: 'Consistency',
     tier: 'bronze',
     image: BADGE_MEDAL_IMAGES.streak,
-    xpHint: 'Starter Milestone',
+    xpHint: 'Starter Step',
     evaluate: ({ transactions }) => ({
       unlocked: transactions.length >= 1,
       progress: Math.min(transactions.length, 1),
@@ -192,7 +343,7 @@ export const BADGE_CATALOG: BadgeDefinition[] = [
   {
     key: 'streak_3',
     title: '3-Day Spark',
-    description: 'Check in and stay active for 3 consecutive days.',
+    description: 'Check in and stay active for 3 days in a row.',
     category: 'Consistency',
     tier: 'bronze',
     image: BADGE_MEDAL_IMAGES.streak,
@@ -205,8 +356,8 @@ export const BADGE_CATALOG: BadgeDefinition[] = [
   },
   {
     key: 'streak_7',
-    title: 'Week Warrior',
-    description: 'Maintain an unbroken 7-day financial check-in streak.',
+    title: 'Week Champion',
+    description: 'Maintain an unbroken 7-day daily check-in streak.',
     category: 'Consistency',
     tier: 'emerald',
     image: BADGE_MEDAL_IMAGES.streak,
@@ -219,8 +370,8 @@ export const BADGE_CATALOG: BadgeDefinition[] = [
   },
   {
     key: 'streak_30',
-    title: 'Iron Discipline',
-    description: 'Achieve a 30-day unbroken financial awareness streak.',
+    title: 'Monthly Trailblazer',
+    description: 'Reach a 30-day unbroken daily awareness streak.',
     category: 'Consistency',
     tier: 'obsidian',
     image: BADGE_MEDAL_IMAGES.crown,
@@ -233,8 +384,8 @@ export const BADGE_CATALOG: BadgeDefinition[] = [
   },
   {
     key: 'habit_architect',
-    title: 'Habit Architect',
-    description: 'Complete 10 daily financial habits across your tracker.',
+    title: 'Habit Builder',
+    description: 'Complete 10 habits across financial, personal, or fitness routines.',
     category: 'Consistency',
     tier: 'bronze',
     image: BADGE_MEDAL_IMAGES.streak,
@@ -246,8 +397,8 @@ export const BADGE_CATALOG: BadgeDefinition[] = [
   },
   {
     key: 'habit_master',
-    title: 'Routine Master',
-    description: 'Complete 50 daily financial habits and build lasting wealth cues.',
+    title: 'Routine Pro',
+    description: 'Complete 50 daily habits and build rock-solid momentum.',
     category: 'Mastery',
     tier: 'obsidian',
     image: BADGE_MEDAL_IMAGES.crown,
@@ -259,8 +410,8 @@ export const BADGE_CATALOG: BadgeDefinition[] = [
   },
   {
     key: 'goal_starter',
-    title: 'Vault Opener',
-    description: 'Fund at least one savings goal milestone with real progress.',
+    title: 'First Jar Deposit',
+    description: 'Put your first savings toward any savings jar goal.',
     category: 'Savings',
     tier: 'emerald',
     image: BADGE_MEDAL_IMAGES.vault,
@@ -272,8 +423,8 @@ export const BADGE_CATALOG: BadgeDefinition[] = [
   },
   {
     key: 'goal_crusher',
-    title: 'Milestone Crusher',
-    description: 'Reach 100% of a savings goal and claim its gamified reward.',
+    title: 'Goal Crusher',
+    description: 'Reach 100% of a savings jar and claim your reward treat.',
     category: 'Savings',
     tier: 'emerald',
     image: BADGE_MEDAL_IMAGES.vault,
@@ -285,8 +436,8 @@ export const BADGE_CATALOG: BadgeDefinition[] = [
   },
   {
     key: 'no_spend_hero',
-    title: 'Sweep Strategist',
-    description: 'Save at least $50 cumulatively through automated habit sweeps.',
+    title: 'Smart Saver',
+    description: 'Save $50+ cumulatively from completed habit sweeps.',
     category: 'Savings',
     tier: 'emerald',
     image: BADGE_MEDAL_IMAGES.vault,
@@ -298,8 +449,8 @@ export const BADGE_CATALOG: BadgeDefinition[] = [
   },
   {
     key: 'budget_guardian',
-    title: 'Budget Guardian',
-    description: 'Log 5+ expenses while keeping current month spending under 85% of budget.',
+    title: 'Budget Keeper',
+    description: 'Log 5+ expenses while keeping monthly spending under 85% of budget.',
     category: 'Savings',
     tier: 'emerald',
     image: BADGE_MEDAL_IMAGES.vault,
@@ -319,8 +470,8 @@ export const BADGE_CATALOG: BadgeDefinition[] = [
   },
   {
     key: 'xp_1000',
-    title: 'Millennium Saver',
-    description: 'Earn 1,000 lifetime XP from consistent check-ins, habits, and milestones.',
+    title: 'Rising Star',
+    description: 'Earn 1,000 lifetime XP from check-ins, habits, and goals.',
     category: 'Mastery',
     tier: 'emerald',
     image: BADGE_MEDAL_IMAGES.crown,
@@ -333,8 +484,8 @@ export const BADGE_CATALOG: BadgeDefinition[] = [
   },
   {
     key: 'xp_5000',
-    title: 'Financial Sovereign',
-    description: 'Reach 5,000 lifetime XP and join the highest discipline tier.',
+    title: 'Wealth Mentor',
+    description: 'Reach 5,000 lifetime XP across saving, habits, and investing.',
     category: 'Mastery',
     tier: 'obsidian',
     image: BADGE_MEDAL_IMAGES.crown,
@@ -348,16 +499,16 @@ export const BADGE_CATALOG: BadgeDefinition[] = [
 ];
 
 export const RANK_TITLES = [
-  'Apprentice Saver',
-  'Ledger Initiator',
-  'Budget Tactician',
-  'Streak Keeper',
-  'Habit Architect',
-  'Capital Builder',
-  'Vault Strategist',
-  'Compound Master',
-  'Wealth Steward',
-  'Financial Sovereign',
+  'Fresh Starter',
+  'Penny Planner',
+  'Budget Buddy',
+  'Streak Builder',
+  'Habit Maker',
+  'Smart Saver',
+  'Goal Achiever',
+  'Steady Investor',
+  'Money Mentor',
+  'Wealth Champion',
 ];
 
 export function computeLevelFromXp(xp: number): number {

@@ -2,8 +2,13 @@ import { z } from 'zod';
 import {
   CATEGORIES,
   VALIDATION_LIMITS,
+  type CountryCode,
   type CurrencyCode,
+  type HabitCategory,
   type HabitFrequency,
+  type InvestmentRiskLevel,
+  type LanguageCode,
+  type ThemeMode,
   type TransactionCategory,
   type TransactionType,
 } from '../types/ledger.ts';
@@ -18,8 +23,24 @@ const CURRENCY_CODES: [CurrencyCode, ...CurrencyCode[]] = [
   'JPY',
 ];
 
+const COUNTRY_CODES: [CountryCode, ...CountryCode[]] = [
+  'US',
+  'IN',
+  'UK',
+  'CA',
+  'AU',
+  'DE',
+  'JP',
+  'SG',
+  'OTHER',
+];
+
+const LANGUAGE_CODES: [LanguageCode, ...LanguageCode[]] = ['en', 'es', 'fr', 'hi', 'de', 'ja'];
+const THEME_MODES: [ThemeMode, ...ThemeMode[]] = ['light', 'dark'];
 const TRANSACTION_TYPES: [TransactionType, ...TransactionType[]] = ['expense', 'income'];
 const HABIT_FREQUENCIES: [HabitFrequency, ...HabitFrequency[]] = ['daily', 'weekdays', 'weekly'];
+const HABIT_CATEGORIES: [HabitCategory, ...HabitCategory[]] = ['financial', 'personal', 'fitness'];
+const RISK_LEVELS: [InvestmentRiskLevel, ...InvestmentRiskLevel[]] = ['conservative', 'balanced', 'growth'];
 
 /**
  * Strips HTML/script tags, null bytes, and control characters to prevent XSS
@@ -55,7 +76,7 @@ export const TransactionInputSchema = z.object({
   merchant: z
     .string()
     .transform((v) => sanitizePlainText(v, VALIDATION_LIMITS.MERCHANT_MAX))
-    .pipe(z.string().min(1, 'Merchant or source is required.').max(VALIDATION_LIMITS.MERCHANT_MAX)),
+    .pipe(z.string().min(1, 'Place or source is required.').max(VALIDATION_LIMITS.MERCHANT_MAX)),
   note: z
     .string()
     .transform((v) => sanitizePlainText(v, VALIDATION_LIMITS.NOTE_MAX))
@@ -65,10 +86,11 @@ export const TransactionInputSchema = z.object({
 });
 
 export const HabitInputSchema = z.object({
+  category: z.enum(HABIT_CATEGORIES).default('financial'),
   title: z
     .string()
     .transform((v) => sanitizePlainText(v, VALIDATION_LIMITS.HABIT_TITLE_MAX))
-    .pipe(z.string().min(1, 'Habit title is required.').max(VALIDATION_LIMITS.HABIT_TITLE_MAX)),
+    .pipe(z.string().min(1, 'Habit name is required.').max(VALIDATION_LIMITS.HABIT_TITLE_MAX)),
   description: z
     .string()
     .transform((v) => sanitizePlainText(v, VALIDATION_LIMITS.HABIT_DESC_MAX))
@@ -91,17 +113,17 @@ export const GoalInputSchema = z.object({
   title: z
     .string()
     .transform((v) => sanitizePlainText(v, VALIDATION_LIMITS.GOAL_TITLE_MAX))
-    .pipe(z.string().min(1, 'Milestone title is required.').max(VALIDATION_LIMITS.GOAL_TITLE_MAX)),
+    .pipe(z.string().min(1, 'Goal name is required.').max(VALIDATION_LIMITS.GOAL_TITLE_MAX)),
   targetCents: z
     .number()
     .int()
     .min(100, 'Target must be at least 1.00.')
     .max(VALIDATION_LIMITS.MAX_GOAL_CENTS),
-  deadline: z.string().regex(/^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$/, 'Invalid deadline format.'),
+  deadline: z.string().regex(/^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$/, 'Invalid target date format.'),
   rewardTitle: z
     .string()
     .transform((v) => sanitizePlainText(v, VALIDATION_LIMITS.REWARD_TITLE_MAX))
-    .pipe(z.string().min(1, 'Milestone reward is required.').max(VALIDATION_LIMITS.REWARD_TITLE_MAX)),
+    .pipe(z.string().min(1, 'Reward treat is required.').max(VALIDATION_LIMITS.REWARD_TITLE_MAX)),
   xpBonus: z
     .number()
     .int()
@@ -117,13 +139,49 @@ export const GoalContributionSchema = z.object({
     .max(VALIDATION_LIMITS.MAX_GOAL_CENTS),
 });
 
+export const InvestmentInputSchema = z.object({
+  country: z.enum(COUNTRY_CODES),
+  accountType: z
+    .string()
+    .transform((v) => sanitizePlainText(v, VALIDATION_LIMITS.INVESTMENT_TYPE_MAX))
+    .pipe(z.string().min(1, 'Account type is required.').max(VALIDATION_LIMITS.INVESTMENT_TYPE_MAX)),
+  accountName: z
+    .string()
+    .transform((v) => sanitizePlainText(v, VALIDATION_LIMITS.INVESTMENT_NAME_MAX))
+    .pipe(z.string().min(1, 'Account nickname is required.').max(VALIDATION_LIMITS.INVESTMENT_NAME_MAX)),
+  institution: z
+    .string()
+    .transform((v) => sanitizePlainText(v, VALIDATION_LIMITS.INVESTMENT_INSTITUTION_MAX))
+    .pipe(z.string().max(VALIDATION_LIMITS.INVESTMENT_INSTITUTION_MAX)),
+  balanceCents: z.number().int().min(0).max(VALIDATION_LIMITS.MAX_INVESTMENT_CENTS),
+  contributedCents: z.number().int().min(0).max(VALIDATION_LIMITS.MAX_INVESTMENT_CENTS),
+  monthlyAutoCents: z.number().int().min(0).max(VALIDATION_LIMITS.MAX_AMOUNT_CENTS),
+  riskLevel: z.enum(RISK_LEVELS),
+  notes: z
+    .string()
+    .transform((v) => sanitizePlainText(v, VALIDATION_LIMITS.NOTE_MAX))
+    .pipe(z.string().max(VALIDATION_LIMITS.NOTE_MAX)),
+});
+
+export const InvestmentContributionSchema = z.object({
+  amountCents: z
+    .number()
+    .int()
+    .min(1, 'Contribution must be greater than zero.')
+    .max(VALIDATION_LIMITS.MAX_AMOUNT_CENTS),
+});
+
 export const SettingsInputSchema = z.object({
   displayName: z
     .string()
     .transform((v) => sanitizePlainText(v, VALIDATION_LIMITS.DISPLAY_NAME_MAX))
-    .pipe(z.string().min(1, 'Display name is required.').max(VALIDATION_LIMITS.DISPLAY_NAME_MAX)),
+    .pipe(z.string().min(1, 'Your name is required.').max(VALIDATION_LIMITS.DISPLAY_NAME_MAX)),
   currency: z.enum(CURRENCY_CODES),
   monthlyBudgetCents: z.number().int().min(0).max(VALIDATION_LIMITS.MAX_AMOUNT_CENTS),
+  country: z.enum(COUNTRY_CODES).optional(),
+  language: z.enum(LANGUAGE_CODES).optional(),
+  theme: z.enum(THEME_MODES).optional(),
+  dailyReminderEnabled: z.boolean().optional(),
 });
 
 export const WeeklyCoachingRequestSchema = z.object({

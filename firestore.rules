@@ -60,7 +60,8 @@ service cloud.firestore {
         'uid', 'displayName', 'email', 'currency', 'monthlyBudgetCents',
         'xp', 'level', 'currentStreak', 'longestStreak', 'streakFreezes',
         'lastCheckinDate', 'totalHabitsCompleted', 'totalHabitSavedCents',
-        'demoSeeded', 'createdAt', 'updatedAt'
+        'demoSeeded', 'country', 'language', 'theme', 'tourCompleted',
+        'dailyReminderEnabled', 'createdAt', 'updatedAt'
       ]) &&
       data.uid is string && data.uid == userId && isValidId(data.uid) &&
       data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
@@ -76,6 +77,11 @@ service cloud.firestore {
       data.totalHabitsCompleted is int && data.totalHabitsCompleted >= 0 && data.totalHabitsCompleted <= 1000000 &&
       data.totalHabitSavedCents is int && data.totalHabitSavedCents >= 0 && data.totalHabitSavedCents <= 1000000000 &&
       data.demoSeeded is bool &&
+      (!('country' in data) || data.country in ['US', 'IN', 'UK', 'CA', 'AU', 'DE', 'JP', 'SG', 'OTHER']) &&
+      (!('language' in data) || data.language in ['en', 'es', 'fr', 'hi', 'de', 'ja']) &&
+      (!('theme' in data) || data.theme in ['light', 'dark']) &&
+      (!('tourCompleted' in data) || data.tourCompleted is bool) &&
+      (!('dailyReminderEnabled' in data) || data.dailyReminderEnabled is bool) &&
       data.createdAt is timestamp &&
       data.updatedAt is timestamp;
     }
@@ -110,11 +116,12 @@ service cloud.firestore {
         'estimatedSaveCents', 'linkedGoalId', 'currentStreak', 'bestStreak',
         'lastCompletedOn', 'totalCompletions', 'archived', 'createdAt', 'updatedAt'
       ]) && data.keys().hasOnly([
-        'ownerId', 'title', 'description', 'frequency', 'xpReward',
+        'ownerId', 'category', 'title', 'description', 'frequency', 'xpReward',
         'estimatedSaveCents', 'linkedGoalId', 'currentStreak', 'bestStreak',
         'lastCompletedOn', 'totalCompletions', 'archived', 'createdAt', 'updatedAt'
       ]) &&
       data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId) &&
+      (!('category' in data) || data.category in ['financial', 'personal', 'fitness']) &&
       data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
       data.description is string && data.description.size() <= 200 &&
       data.frequency in ['daily', 'weekdays', 'weekly'] &&
@@ -210,6 +217,30 @@ service cloud.firestore {
       data.createdAt is timestamp;
     }
 
+    function isValidInvestment(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'country', 'accountType', 'accountName', 'institution',
+        'balanceCents', 'contributedCents', 'monthlyAutoCents', 'riskLevel',
+        'notes', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'country', 'accountType', 'accountName', 'institution',
+        'balanceCents', 'contributedCents', 'monthlyAutoCents', 'riskLevel',
+        'notes', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId) &&
+      data.country in ['US', 'IN', 'UK', 'CA', 'AU', 'DE', 'JP', 'SG', 'OTHER'] &&
+      data.accountType is string && data.accountType.size() >= 1 && data.accountType.size() <= 80 &&
+      data.accountName is string && data.accountName.size() >= 1 && data.accountName.size() <= 80 &&
+      data.institution is string && data.institution.size() <= 80 &&
+      data.balanceCents is int && data.balanceCents >= 0 && data.balanceCents <= 10000000000 &&
+      data.contributedCents is int && data.contributedCents >= 0 && data.contributedCents <= 10000000000 &&
+      data.monthlyAutoCents is int && data.monthlyAutoCents >= 0 && data.monthlyAutoCents <= 100000000 &&
+      data.riskLevel in ['conservative', 'balanced', 'growth'] &&
+      data.notes is string && data.notes.size() <= 240 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
     // --- Collection Rules ---
     match /users/{userId} {
       allow get: if isValidId(userId) && isOwner(userId);
@@ -231,8 +262,11 @@ service cloud.firestore {
         incoming().uid == existing().uid &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
-          // Action: Update Preferences & Budget
-          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'currency', 'monthlyBudgetCents', 'updatedAt']) ||
+          // Action: Update Preferences, Budget, Language, Theme & Tour
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'currency', 'monthlyBudgetCents', 'country',
+            'language', 'theme', 'tourCompleted', 'dailyReminderEnabled', 'updatedAt'
+          ]) ||
           // Action: Gamification & Streak Progression (Monotonic & Delta-Bounded)
           (incoming().diff(existing()).affectedKeys().hasOnly([
             'xp', 'level', 'currentStreak', 'longestStreak', 'streakFreezes',
@@ -306,7 +340,7 @@ service cloud.firestore {
           incoming().updatedAt == request.time && (
             // Action: Edit Habit Configuration
             (incoming().diff(existing()).affectedKeys().hasOnly([
-              'title', 'description', 'frequency', 'xpReward', 'estimatedSaveCents', 'linkedGoalId', 'archived', 'updatedAt'
+              'category', 'title', 'description', 'frequency', 'xpReward', 'estimatedSaveCents', 'linkedGoalId', 'archived', 'updatedAt'
             ]) && (incoming().linkedGoalId == '' ||
               exists(/databases/$(database)/documents/users/$(userId)/goals/$(incoming().linkedGoalId)))) ||
             // Action: Record Daily Completion Progress (Strictly +1 Completion)
@@ -397,6 +431,32 @@ service cloud.firestore {
           parentUserExists(userId);
         allow update: if false;
         allow delete: if false;
+      }
+
+      match /investments/{investmentId} {
+        allow get: if isValidId(userId) && isValidId(investmentId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(investmentId) &&
+          isVerifiedOwner(userId) &&
+          isValidInvestment(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(investmentId) &&
+          isVerifiedOwner(userId) &&
+          isValidInvestment(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'country', 'accountType', 'accountName', 'institution', 'balanceCents',
+              'contributedCents', 'monthlyAutoCents', 'riskLevel', 'notes', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'balanceCents', 'contributedCents', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(investmentId) && isVerifiedOwner(userId);
       }
     }
   }

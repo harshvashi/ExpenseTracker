@@ -14,6 +14,8 @@ import {
   GoalContributionSchema,
   GoalInputSchema,
   HabitInputSchema,
+  InvestmentContributionSchema,
+  InvestmentInputSchema,
   sanitizePlainText,
   SettingsInputSchema,
   TransactionInputSchema,
@@ -28,11 +30,17 @@ import {
   VALIDATION_LIMITS,
   type AppNotification,
   type BadgeEvaluationContext,
+  type CountryCode,
   type CurrencyCode,
   type Habit,
+  type HabitCategory,
   type HabitFrequency,
   type HabitLog,
+  type InvestmentAccount,
+  type InvestmentRiskLevel,
+  type LanguageCode,
   type SavingsGoal,
+  type ThemeMode,
   type Transaction,
   type TransactionCategory,
   type TransactionType,
@@ -538,6 +546,7 @@ export async function deleteTransaction(uid: string, txId: string): Promise<void
 export async function createHabit(
   uid: string,
   input: {
+    category: HabitCategory;
     title: string;
     description: string;
     frequency: HabitFrequency;
@@ -552,6 +561,7 @@ export async function createHabit(
   try {
     await setDoc(doc(db, 'users', uid, 'habits', habitId), {
       ownerId: uid,
+      category: parsed.category,
       title: parsed.title,
       description: parsed.description,
       frequency: parsed.frequency,
@@ -575,6 +585,7 @@ export async function updateHabitConfig(
   uid: string,
   habitId: string,
   input: {
+    category: HabitCategory;
     title: string;
     description: string;
     frequency: HabitFrequency;
@@ -588,6 +599,7 @@ export async function updateHabitConfig(
   const path = `users/${uid}/habits/${habitId}`;
   try {
     await updateDoc(doc(db, 'users', uid, 'habits', habitId), {
+      category: parsed.category,
       title: parsed.title,
       description: parsed.description,
       frequency: parsed.frequency,
@@ -1000,18 +1012,217 @@ export async function updateUserSettings(
     displayName: string;
     currency: CurrencyCode;
     monthlyBudgetCents: number;
+    country?: CountryCode;
+    language?: LanguageCode;
+    theme?: ThemeMode;
+    dailyReminderEnabled?: boolean;
   },
 ): Promise<void> {
   const parsed = SettingsInputSchema.parse(input);
   const path = `users/${uid}`;
+  const updatePayload: Record<string, unknown> = {
+    displayName: parsed.displayName,
+    currency: parsed.currency,
+    monthlyBudgetCents: parsed.monthlyBudgetCents,
+    updatedAt: serverTimestamp(),
+  };
+  if (parsed.country) updatePayload.country = parsed.country;
+  if (parsed.language) updatePayload.language = parsed.language;
+  if (parsed.theme) updatePayload.theme = parsed.theme;
+  if (typeof parsed.dailyReminderEnabled === 'boolean') {
+    updatePayload.dailyReminderEnabled = parsed.dailyReminderEnabled;
+  }
   try {
-    await updateDoc(doc(db, 'users', uid), {
-      displayName: parsed.displayName,
-      currency: parsed.currency,
-      monthlyBudgetCents: parsed.monthlyBudgetCents,
+    await updateDoc(doc(db, 'users', uid), updatePayload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function updateUserUiPreferences(
+  uid: string,
+  prefs: {
+    country?: CountryCode;
+    language?: LanguageCode;
+    theme?: ThemeMode;
+    tourCompleted?: boolean;
+    dailyReminderEnabled?: boolean;
+  },
+): Promise<void> {
+  const path = `users/${uid}`;
+  const payload: Record<string, unknown> = { updatedAt: serverTimestamp() };
+  if (prefs.country) payload.country = prefs.country;
+  if (prefs.language) payload.language = prefs.language;
+  if (prefs.theme) payload.theme = prefs.theme;
+  if (typeof prefs.tourCompleted === 'boolean') payload.tourCompleted = prefs.tourCompleted;
+  if (typeof prefs.dailyReminderEnabled === 'boolean') {
+    payload.dailyReminderEnabled = prefs.dailyReminderEnabled;
+  }
+  try {
+    await updateDoc(doc(db, 'users', uid), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function createInvestment(
+  uid: string,
+  input: {
+    country: CountryCode;
+    accountType: string;
+    accountName: string;
+    institution: string;
+    balanceCents: number;
+    contributedCents: number;
+    monthlyAutoCents: number;
+    riskLevel: InvestmentRiskLevel;
+    notes: string;
+  },
+): Promise<void> {
+  const parsed = InvestmentInputSchema.parse(input);
+  const investmentId = generateId('inv');
+  const path = `users/${uid}/investments/${investmentId}`;
+  try {
+    await setDoc(doc(db, 'users', uid, 'investments', investmentId), {
+      ownerId: uid,
+      country: parsed.country,
+      accountType: parsed.accountType,
+      accountName: parsed.accountName,
+      institution: parsed.institution,
+      balanceCents: parsed.balanceCents,
+      contributedCents: parsed.contributedCents,
+      monthlyAutoCents: parsed.monthlyAutoCents,
+      riskLevel: parsed.riskLevel,
+      notes: parsed.notes,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function updateInvestment(
+  uid: string,
+  investmentId: string,
+  input: {
+    country: CountryCode;
+    accountType: string;
+    accountName: string;
+    institution: string;
+    balanceCents: number;
+    contributedCents: number;
+    monthlyAutoCents: number;
+    riskLevel: InvestmentRiskLevel;
+    notes: string;
+  },
+): Promise<void> {
+  const parsed = InvestmentInputSchema.parse(input);
+  const path = `users/${uid}/investments/${investmentId}`;
+  try {
+    await updateDoc(doc(db, 'users', uid, 'investments', investmentId), {
+      country: parsed.country,
+      accountType: parsed.accountType,
+      accountName: parsed.accountName,
+      institution: parsed.institution,
+      balanceCents: parsed.balanceCents,
+      contributedCents: parsed.contributedCents,
+      monthlyAutoCents: parsed.monthlyAutoCents,
+      riskLevel: parsed.riskLevel,
+      notes: parsed.notes,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function contributeToInvestment(
+  uid: string,
+  profile: UserProfile,
+  account: InvestmentAccount,
+  amountCents: number,
+): Promise<{ xpEarned: number }> {
+  const { amountCents: safeAdd } = InvestmentContributionSchema.parse({ amountCents });
+  const path = `users/${uid}/investments/${account.id}`;
+  const xpEarned = 25;
+  const today = getTodayIsoDate();
+  const streakResult = computeUpdatedStreak(
+    profile.lastCheckinDate,
+    today,
+    profile.currentStreak,
+    profile.longestStreak,
+    profile.streakFreezes,
+  );
+  const nextXp = profile.xp + xpEarned;
+
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'users', uid, 'investments', account.id), {
+      balanceCents: Math.min(VALIDATION_LIMITS.MAX_INVESTMENT_CENTS, account.balanceCents + safeAdd),
+      contributedCents: Math.min(VALIDATION_LIMITS.MAX_INVESTMENT_CENTS, account.contributedCents + safeAdd),
+      updatedAt: serverTimestamp(),
+    });
+    batch.update(doc(db, 'users', uid), {
+      xp: nextXp,
+      level: computeLevelFromXp(nextXp),
+      currentStreak: streakResult.currentStreak,
+      longestStreak: streakResult.longestStreak,
+      streakFreezes: streakResult.streakFreezes,
+      lastCheckinDate: today,
+      totalHabitsCompleted: profile.totalHabitsCompleted,
+      totalHabitSavedCents: profile.totalHabitSavedCents,
+      updatedAt: serverTimestamp(),
+    });
+    await batch.commit();
+    return { xpEarned };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteInvestment(uid: string, investmentId: string): Promise<void> {
+  const path = `users/${uid}/investments/${investmentId}`;
+  try {
+    await deleteDoc(doc(db, 'users', uid, 'investments', investmentId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function ensureDailyExpenseReminderNotification(
+  uid: string,
+  todayEntriesCount: number,
+): Promise<boolean> {
+  if (todayEntriesCount >= 3) return false;
+  const today = getTodayIsoDate();
+  const storageKey = `ledgerloop_3x_reminder_${uid}_${today}`;
+  try {
+    if (window.localStorage.getItem(storageKey)) return false;
+    window.localStorage.setItem(storageKey, '1');
+  } catch {
+    return false;
+  }
+
+  const remaining = 3 - todayEntriesCount;
+  const notifId = generateId('notif');
+  const path = `users/${uid}/notifications/${notifId}`;
+  try {
+    await setDoc(doc(db, 'users', uid, 'notifications', notifId), {
+      ownerId: uid,
+      kind: 'streak_alert',
+      title: `Daily 3x Expense Reminder (${todayEntriesCount}/3 logged)`,
+      body: `Keep your awareness sharp! Open LedgerLoop morning, afternoon, and evening to log ${remaining} more ${remaining === 1 ? 'expense' : 'expenses'} today.`,
+      weekKey: '',
+      spentCents: 0,
+      savedCents: 0,
+      habitsCount: todayEntriesCount,
+      budgetPct: Math.round((todayEntriesCount / 3) * 100),
+      isRead: false,
+      createdAt: serverTimestamp(),
+    });
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
   }
 }
