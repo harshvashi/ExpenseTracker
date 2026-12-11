@@ -6,7 +6,7 @@ import {
   type HabitFrequency,
   type TransactionCategory,
   type TransactionType,
-} from '../types/ledger';
+} from '../types/ledger.ts';
 
 const CURRENCY_CODES: [CurrencyCode, ...CurrencyCode[]] = [
   'USD',

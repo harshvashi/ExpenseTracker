@@ -2,7 +2,6 @@ import 'dotenv/config';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import path from 'node:path';
-import { createServer as createViteServer } from 'vite';
 import {
   applySecurityHeaders,
   createRateLimiter,
@@ -12,7 +11,7 @@ import {
 } from './server/security.ts';
 import { sanitizePlainText, WeeklyCoachingRequestSchema } from './src/validation/schemas.ts';
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 const app = express();
 
 app.set('trust proxy', 1);
@@ -154,6 +153,7 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
